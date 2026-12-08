@@ -7,8 +7,10 @@ using Prohect_DOD_Undergird.Player;
 
 namespace Prohect_DOD_Undergird.EditorTools
 {
+    /// <summary>테스트용 Main 씬 구성을 생성하고 저장하는 Editor 도구입니다.</summary>
     public static class CreateMainScene
     {
+        /// <summary>기존 SampleScene을 복사해 테스트용 Main 씬을 구성하고 저장합니다.</summary>
         [MenuItem("Tools/Create Main Scene")]
         private static void CreateMainSceneFromSample()
         {
@@ -62,7 +64,7 @@ namespace Prohect_DOD_Undergird.EditorTools
                 // Player를 Main 씬에 명시적으로 소속
                 SceneManager.MoveGameObjectToScene(player, mainScene);
 
-                // 추가: 모든 작업이 성공한 후 Main 씬을 명시적으로 저장
+                // 생성 작업이 모두 성공한 경우 Main 씬을 저장합니다.
                 bool saveSuccess = EditorSceneManager.SaveScene(mainScene);                
                 if (saveSuccess)
                 {

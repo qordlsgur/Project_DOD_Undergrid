@@ -55,6 +55,7 @@ namespace Prohect_DOD_Undergird.EditorTools
                 $"임시 타일 Sprite 연결을 완료했습니다. 크기: {replacementSprite.rect.width}×{replacementSprite.rect.height}px, " +
                 $"PPU: {replacementSprite.pixelsPerUnit}, 월드 크기: {replacementSprite.bounds.size.x}×{replacementSprite.bounds.size.y}.");
         }
+        /// <summary>타일 에셋을 불러오고 각 Collider 설정이 예상값과 일치하는지 확인합니다.</summary>
 
         private static Tile[] LoadAndValidateTiles()
         {
@@ -80,6 +81,7 @@ namespace Prohect_DOD_Undergird.EditorTools
 
             return tiles;
         }
+        /// <summary>교체 전 각 타일 Sprite의 크기와 PPU를 Console에 기록합니다.</summary>
 
         private static void LogCurrentSpriteSettings(Tile[] tiles)
         {
@@ -101,6 +103,7 @@ namespace Prohect_DOD_Undergird.EditorTools
                     $"월드 크기={currentSprite.bounds.size.x}×{currentSprite.bounds.size.y}");
             }
         }
+        /// <summary>기존 임시 Sprite를 재사용하거나 없을 때 생성한 뒤 셀 크기를 검증합니다.</summary>
 
         private static Sprite LoadOrCreateReplacementSprite()
         {
@@ -130,6 +133,7 @@ namespace Prohect_DOD_Undergird.EditorTools
 
             return sprite;
         }
+        /// <summary>불투명한 흰색 픽셀 텍스처를 PNG 에셋으로 저장합니다.</summary>
 
         private static void CreateOpaqueWhiteTexture()
         {
@@ -146,6 +150,7 @@ namespace Prohect_DOD_Undergird.EditorTools
             Object.DestroyImmediate(texture);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
         }
+        /// <summary>생성한 PNG를 픽셀 아트용 단일 Sprite로 가져오도록 설정합니다.</summary>
 
         private static void ConfigureSpriteImporter()
         {
@@ -167,6 +172,7 @@ namespace Prohect_DOD_Undergird.EditorTools
             importer.maxTextureSize = 32;
             importer.SaveAndReimport();
         }
+        /// <summary>Sprite의 픽셀 크기와 월드 크기가 1×1 셀 기준에 맞는지 확인합니다.</summary>
 
         private static bool HasExpectedDimensions(Sprite sprite)
         {
@@ -181,11 +187,13 @@ namespace Prohect_DOD_Undergird.EditorTools
                    Mathf.Approximately(sprite.bounds.size.x, 1f) &&
                    Mathf.Approximately(sprite.bounds.size.y, 1f);
         }
+        /// <summary>타일 에셋 경로와 기대하는 Collider 종류를 보관합니다.</summary>
 
         private sealed class TileSetup
         {
             public string AssetPath { get; }
             public Tile.ColliderType ExpectedColliderType { get; }
+            /// <summary>타일 에셋 경로와 기대하는 Collider 종류를 보관합니다.</summary>
 
             public TileSetup(string assetPath, Tile.ColliderType expectedColliderType)
             {
