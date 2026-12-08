@@ -150,19 +150,20 @@ MonoBehaviour 영역은 Unity 엔진과 게임 데이터를 연결합니다.
 
 ## 8. 무기 데이터 및 장착 구현 구조
 
-현재 구현된 무기 시스템 1단계는 플레이어의 10개 무기 슬롯과 장착 상태를 관리합니다.
+현재 무기 사용은 별도 무기 슬롯이 아니라 `PlayerInventory` 앞 10개 아이템 슬롯을 기준으로 처리합니다.
 
 - `WeaponData`는 Unity `ScriptableObject`이며 무기 이름, 아이콘, 공격력, 공격 간격, 무기 종류를 보관합니다.
-- `WeaponSlot`은 한 슬롯의 `WeaponData` 참조를 보관합니다.
-- `WeaponManager`는 슬롯, 선택 슬롯, 현재 무기만 관리합니다. 실제 무기 참조가 달라질 때 `OnWeaponChanged`를 한 번 발생시킵니다.
-- `PlayerInputHandler`는 숫자키 1~0과 마우스 휠을 감지해 `WeaponManager`에 선택 요청을 전달합니다.
+- `PlayerInventory`는 시작 아이템 설정을 바탕으로 기본 무기와 곡괭이를 실제 `SlotInventory` 슬롯에 지급합니다. 런타임 아이템 상태는 계속 `SlotInventory`만 소유합니다.
+- `PlayerInputHandler`는 퀵슬롯에 있는 `InventoryItemData`를 무기·채굴 데이터 연결 설정과 대조해 기존 실행기에 전달합니다. 연결되지 않은 블록 아이템은 선택만 가능하며 설치 동작은 아직 없습니다.
+- `WeaponManager`는 고정 무기 배열이나 숫자키 슬롯을 보유하지 않고 현재 아이템이 제공하는 `WeaponData` 참조만 관리합니다. 실제 무기 데이터가 바뀔 때 `OnWeaponChanged`를 발생시킵니다.
+- 숫자키 1~9/0은 인벤토리 인덱스 0~9를 선택하고, 휠 입력은 빈 슬롯을 포함해 퀵슬롯을 순환합니다.
 - `WeaponView`는 `SpriteRenderer`를 갱신해 현재 무기 아이콘을 표시하며, 무기가 없거나 아이콘이 없으면 렌더러를 숨깁니다.
 - `WeaponAttack`은 입력된 공격 시작 시점과 반복 주기를 관리하고 `OnAttackRequested`로 무기 데이터를 전달합니다.
 - `WeaponData`는 근접 공격 형태와 Arc 범위·각도, Thrust 길이·폭을 보관합니다. `WeaponView.AimDirection`은 화면의 조준 방향을 읽기 전용으로 제공합니다.
 - `MeleeAttackResolver`는 공격 요청에 맞춰 최신 조준을 반영하고 Enemy Layer의 Collider를 조회합니다. 한 공격에서 `CombatReceiver`마다 한 번만 `ReceiveDamage`를 호출합니다.
-- Enemy Layer와 Player Resolver 연결은 추가했지만, 실제 Enemy 프리팹과 `CombatReceiver.Initialize()` 호출·CombatManager 주입은 아직 연결되지 않았습니다. 투사체 생성과 유도 기능도 미구현입니다.
+- 근접 공격은 Enemy Layer의 `CombatReceiver`로 연결됩니다. 투사체 생성과 유도 기능은 미구현입니다.
 
-`WeaponData.asset` 무기 데이터 에셋은 존재합니다. Main 씬 Player 슬롯에 무기 데이터를 할당하는 연결은 아직 통합 단계에서 진행할 예정입니다.
+Main 씬은 기존 `WeaponData.asset`을 실제 Stone Weapon 인벤토리 아이템에 연결하고, Basic Pickaxe 아이템에는 근접 공격 데이터와 `BasicPickaxeData` 채굴 능력치를 연결합니다.
 
 ## 9. 월드 그리드 Tilemap 연동
 
@@ -222,14 +223,24 @@ MonoBehaviour 영역은 Unity 엔진과 게임 데이터를 연결합니다.
 ### 9.6 슬롯 기반 인벤토리 4-B
 
 - `SlotInventory`는 Unity 비의존 고정 배열에서 슬롯 상태를 단독 소유합니다. `ItemId`는 명시적 정수 ID이며 빈 슬롯은 ID 0과 수량 0으로 표현합니다. `InventoryItemDefinition`은 아이템별 최대 중첩 수량을 제공합니다.
-- `PlayerInventory`는 Unity 생명주기와 `InventoryItemData` ScriptableObject 에셋을 연결하고, 에셋 정의로 DOD 슬롯 데이터를 한 번 초기화합니다. 현재 Main 씬은 40칸이며 구리 1001, 철 1002, 최대 중첩 999 설정을 참조합니다. 아이콘은 콘텐츠 데이터에 포함되며, 화면 표시 UI는 9.7절을 참조합니다.
+- `PlayerInventory`는 Unity 생명주기와 `InventoryItemData` ScriptableObject 에셋을 연결하고, 에셋 정의로 DOD 슬롯 데이터를 한 번 초기화합니다. 가방은 퀵슬롯 10칸과 보관함 40칸으로 구성되며, 별도의 장비 슬롯 6칸은 가방 용량 뒤에 이어집니다. 장비 슬롯은 투구·상의·하의 각 1칸과 장신구 3칸이며, 슬롯 요구 부위는 `InventoryEquipmentSlot`으로 검증합니다. 퀵슬롯과 보관함 인덱스는 `PlayerInventory`의 상수로 구분합니다. 최대 중첩 수량은 `InventoryItemData.ResolveMaxStack()`이 아이템 분류와 선택적 덮어쓰기 값으로 결정합니다. 아이콘은 콘텐츠 데이터에 포함되며, 화면 표시 UI는 9.7절을 참조합니다.
 - `WorldResourceInventory`는 `PlayerInventory`와 같은 `SlotInventory`를 참조하는 자원 조회 호환 계층입니다. 기존 `GetAmount(WorldResourceType)` API는 해당 자원에 연결된 ItemId의 슬롯 수량 합계로 동작합니다.
 - 광물 보상 예약 중에는 슬롯 추가·제거를 잠시 거부해 월드 파괴 이벤트 처리 중 다른 변경이 예약 공간을 차지하지 못하게 합니다. 월드 피해가 실패하거나 벽이 파괴되지 않으면 예약을 취소하고, 파괴가 확정된 경우 예약 보상을 슬롯에 반영합니다.
+- `SlotInventory.TryMove(sourceIndex, targetIndex)`는 빈 슬롯 이동, 서로 다른 아이템의 교환, 같은 아이템의 최대 중첩까지 합치기를 처리합니다. 남은 수량은 출발 슬롯에 두며, 두 슬롯의 최종 데이터가 모두 기록된 뒤 `SlotChanged`를 각 슬롯에 전달합니다. 보상 공간 예약 중에는 이동도 거부합니다.
 
 ### 9.7 인벤토리 표시 UI
 
 - `PlayerInputHandler`는 Tab 입력을 `InventoryToggleRequested` 이벤트로 전달합니다. `PlayerInventoryUI`는 이 이벤트를 구독해 창을 열고 닫으며, 입력 감지와 표시 책임을 분리합니다.
-- Main 씬 Player의 `PlayerInventoryUI`는 uGUI `Canvas`, `CanvasScaler`, 슬롯 Grid 및 40개 슬롯 표시 요소를 실행 시 생성합니다. Canvas는 Screen Space Overlay이며 화면 해상도에 맞춰 크기를 조정합니다.
+- Main 씬 Player의 `PlayerInventoryUI`는 직렬화된 `InventoryCanvasView` 참조와 `IsConfigured`를 먼저 확인합니다. Scene View가 유효하면 `BindSceneView()`가 기존 Canvas·패널·컨테이너·슬롯을 연결해 사용합니다. 이 경로는 퀵슬롯 10개, 보관함 40개, 방어구 3개, 장신구 3개의 Scene 슬롯 수를 확인하며 Play Mode에 슬롯을 추가 생성하지 않습니다. Scene View가 없거나 구성이 유효하지 않은 경우에는 호환 경로가 Canvas 및 UI 요소를 런타임에 생성합니다.
 - 슬롯 표시는 `PlayerInventory`의 `SlotInventory` 값을 직접 조회합니다. `SlotChanged` 이벤트를 받은 경우 열린 창의 변경 슬롯만 다시 그리고, 가리킨 슬롯의 Tooltip도 최신 이름·수량으로 갱신합니다. UI는 별도의 아이템 수량 상태를 보유하지 않습니다.
-- 슬롯 내부에는 아이템 아이콘과 오른쪽 아래 수량만 표시합니다. 이름과 수량은 슬롯 위에 커서를 올렸을 때 `이름 (수량)` 형식 Tooltip으로 표시하며, 커서를 따라 이동하고 슬롯 이탈·창 닫기 시 숨깁니다.
-- 구리와 철은 `TemporaryWorldTileSprite.png`를 공통 아이콘으로 참조하고, 월드 광물 타일과 같은 구리 `#E87532`·철 `#C0C0C0` 색조를 적용합니다. 아이콘이 지정되지 않은 다른 아이템은 Tooltip으로 종류와 수량을 표시합니다. 현재 프로젝트 manifest에서 TextMeshPro 의존성을 확인하지 못해 기본 uGUI `Text`를 사용하며, 버튼 입력·드래그·정렬은 포함하지 않습니다.
+- 좌클릭 한 번은 UI의 선택 슬롯 인덱스만 기록해 원본 슬롯 데이터를 유지합니다. 선택 슬롯의 아이콘과 수량은 숨기고 `InventoryItemData` Sprite와 수량을 커서 표시로 보여주며, 다른 슬롯 클릭에서 `PlayerInventory.TryMoveSlots()`를 호출합니다. 같은 슬롯 재클릭, 인벤토리 닫기, 패널 바깥 클릭은 데이터 변경 없이 선택을 취소합니다.
+- 선택 커서 표현은 `raycastTarget`과 `CanvasGroup.blocksRaycasts`를 비활성화해 클릭을 가로채지 않습니다. 인벤토리가 열린 동안 `PlayerInputHandler`는 좌클릭을 채굴 및 무기 공격 입력으로 전달하지 않습니다.
+- 슬롯 내부에는 아이템 아이콘과 오른쪽 아래 수량만 표시합니다. 이름과 수량은 슬롯 위에 커서를 올렸을 때 `이름 (수량)` 형식 Tooltip으로 표시하며, 커서를 따라 이동하고 슬롯 이탈·창 닫기 시 숨깁니다. 텍스트 참조는 `TextMeshProUGUI`를 사용합니다.
+- `PlayerInventoryUI`의 Scene View 경로는 `InventorySlotView`와 `InventoryRecipeRowView`의 Inspector 참조를 사용하고, `InventoryCanvasView`가 Canvas·레이아웃·제작 표시 참조를 제공합니다. 구성된 슬롯은 씬 오브젝트를 재사용하며 슬롯 외형과 배치는 Canvas 및 레이아웃 컴포넌트에서 편집합니다. Scene View가 유효하지 않을 때 남아 있는 호환 경로는 UI를 런타임에 생성합니다.
+
+### 9.8 기본 제작 시스템
+
+- `CraftingRecipeData` ScriptableObject는 결과 아이템·수량, 재료별 아이템·수량, 제작 설비 유형을 보관합니다. 설비 유형은 기본 제작, 작업대, 용광로, 모루로 구분하며 현재 실행 가능한 유형은 기본 제작입니다.
+- `PlayerInventoryUI`는 인벤토리 패널 오른쪽에 레시피 목록과 결과·재료 정보를 표시합니다. 레시피 행과 제작 영역의 좌클릭을 슬롯 입력보다 먼저 처리하므로 기존 슬롯 이동 동작에 전달되지 않습니다. 인벤토리의 `SlotChanged`가 발생하면 재료 보유 수량과 제작 가능 상태를 다시 표시합니다.
+- 제작 규칙은 Unity 비의존 `SlotInventory.CanCraft()`와 `TryCraft()`에서 처리합니다. 재료를 복사본 슬롯 배열에서 여러 스택에 걸쳐 차감하고 결과물 수용 공간까지 확인한 뒤, 전 과정이 가능할 때만 실제 배열을 한 번에 갱신합니다. 실패하면 원본 슬롯은 그대로이며, 성공하면 변경된 슬롯의 최종 값이 `SlotChanged`로 전달됩니다.
+- Main 씬의 첫 레시피는 돌 10개를 소비해 돌 무기 1개를 지급합니다. 돌 무기는 인벤토리 아이템 데이터로만 등록되어 있으며 전투 기능과 연결되지 않습니다.
