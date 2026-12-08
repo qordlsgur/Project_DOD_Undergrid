@@ -243,6 +243,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 ? WorldCellWalkability.Walkable
                 : WorldCellWalkability.Blocked;
         }
+        /// <summary>판정 준비 셀 처리를 시도하고 성공 여부를 반환합니다.</summary>
 
         private bool TryResolveReadyCell(
             WorldCellCoordinate worldCell,
@@ -252,6 +253,7 @@ namespace Prohect_DOD_Undergird.DOD.World
         {
             return chunkStore.TryGetReadyLocalCoordinate(worldCell, out grid, out localCell, out status);
         }
+        /// <summary>셀 조회 상태를 이동 가능 여부 결과로 변환합니다.</summary>
 
         private static WorldCellWalkability ToWalkability(WorldCellAccessStatus status)
         {
@@ -264,6 +266,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 default: return WorldCellWalkability.Unloaded;
             }
         }
+        /// <summary>값이 유한한지 검사합니다.</summary>
 
         private static bool IsFinite(float value)
         {

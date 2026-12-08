@@ -8,6 +8,7 @@ namespace Prohect_DOD_Undergird.Combat
     /// </summary>
     public class CombatTestEnemySpawner : MonoBehaviour
     {
+        /// <summary>적 프리팹별 생성 수량과 데이터를 보관합니다.</summary>
         [Serializable]
         private class EnemySpawnEntry
         {
@@ -26,11 +27,13 @@ namespace Prohect_DOD_Undergird.Combat
         // 기존 씬과 Inspector 설정을 유지하는 단일 종류 생성용 fallback입니다.
         [SerializeField] private GameObject enemyPrefab;
         [SerializeField, Min(1)] private int spawnCount = 1;
+        /// <summary>시작 시 필요한 초기 동작을 실행합니다.</summary>
 
         private void Start()
         {
             SpawnTestEnemies();
         }
+        /// <summary>스포너 설정에 따라 테스트 몬스터 생성을 시작합니다.</summary>
 
         private void SpawnTestEnemies()
         {
@@ -74,6 +77,7 @@ namespace Prohect_DOD_Undergird.Combat
                 SpawnTestEnemy(enemyPrefab, playerReceiver, GetSpawnPosition(spawnIndex++, totalCount));
             }
         }
+        /// <summary>프리팹별 설정 수를 합산해 생성할 적 수를 반환합니다.</summary>
 
         private int GetConfiguredSpawnCount()
         {
@@ -89,6 +93,7 @@ namespace Prohect_DOD_Undergird.Combat
 
             return totalCount;
         }
+        /// <summary>몬스터 종류별 프리팹과 생성 수에 맞춰 배치합니다.</summary>
 
         private void SpawnConfiguredEnemyTypes(
             CombatReceiver playerReceiver,
@@ -116,6 +121,7 @@ namespace Prohect_DOD_Undergird.Combat
                 }
             }
         }
+        /// <summary>테스트 적을 생성하고 공유 매니저 및 Player 참조를 연결합니다.</summary>
 
         private void SpawnTestEnemy(GameObject prefab, CombatReceiver playerReceiver, Vector3 spawnPosition)
         {
@@ -153,6 +159,7 @@ namespace Prohect_DOD_Undergird.Combat
             // 비활성 프리팹도 참조와 Entity 초기화를 마친 뒤 AI가 실행되도록 활성화합니다.
             enemyObject.SetActive(true);
         }
+        /// <summary>배열 인덱스에서 겹치지 않는 테스트 적 생성 위치를 계산합니다.</summary>
 
         private Vector3 GetSpawnPosition(int spawnIndex, int count)
         {

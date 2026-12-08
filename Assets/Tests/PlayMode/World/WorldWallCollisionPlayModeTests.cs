@@ -28,6 +28,7 @@ namespace Prohect_DOD_Undergird.World.Tests
         private float previousFixedDeltaTime;
         private SimulationMode2D previousSimulationMode;
         private bool physicsSettingsCaptured;
+        /// <summary>이 테스트는 <c>WallTile_BlocksPlayerAndRemovingWallOpensPath</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator WallTile_BlocksPlayerAndRemovingWallOpensPath()
@@ -98,6 +99,7 @@ namespace Prohect_DOD_Undergird.World.Tests
 
             Assert.Greater(body.position.x, 1.2f, "벽 제거 후 Player가 이전 벽 위치를 통과해야 합니다.");
         }
+        /// <summary>이 테스트는 <c>GeneratedWall_IsRenderedAndItsColliderIsRemovedAfterMiningDataChange</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator GeneratedWall_IsRenderedAndItsColliderIsRemovedAfterMiningDataChange()
@@ -185,6 +187,7 @@ namespace Prohect_DOD_Undergird.World.Tests
                 "TilemapCollider2D 컴포넌트는 유지되지만 파괴된 벽 셀의 충돌 형상은 제거되어야 합니다.");
             Assert.IsTrue(gridData.IsWalkable(target));
         }
+        /// <summary>테스트에서 생성한 객체와 임시 상태를 정리합니다.</summary>
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -228,6 +231,7 @@ namespace Prohect_DOD_Undergird.World.Tests
 
             yield return null;
         }
+        /// <summary>테스트가 사용할 물리 설정을 저장하고 적용합니다.</summary>
 
         private void CaptureAndSetPhysicsSettings()
         {
@@ -240,6 +244,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             Time.fixedDeltaTime = 0.02f;
             Physics2D.simulationMode = SimulationMode2D.FixedUpdate;
         }
+        /// <summary>테스트에서 사용할 월드 객체를 만들고 설정합니다.</summary>
 
         private void CreateWorldTilemaps()
         {
@@ -268,6 +273,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             Assert.IsTrue(gridData.TryPlaceWall(new WorldGridCoordinate(1, 0), WallType.Stone, 10));
             Assert.IsTrue(view.Initialize(gridData));
         }
+        /// <summary>테스트용 청크 지형을 생성하고 연결 상태를 준비합니다.</summary>
 
         private static int GenerateChunkedTerrain(WorldGrid grid)
         {
@@ -325,6 +331,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             Assert.IsTrue(grid.IsWalkable(playerStartGridCell));
             return generatedCount;
         }
+        /// <summary>테스트에서 사용할 플레이어 객체를 만들고 설정합니다.</summary>
 
         private void CreatePlayer()
         {
@@ -336,6 +343,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             body.collisionDetectionMode = CollisionDetectionMode2D.Continuous;
             playerObject.GetComponent<BoxCollider2D>().size = new Vector2(0.4f, 0.4f);
         }
+        /// <summary>테스트에서 사용할 타일 객체를 만들고 설정합니다.</summary>
 
         private void CreateTiles()
         {
@@ -352,6 +360,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             wallTile.sprite = tileSprite;
             wallTile.colliderType = Tile.ColliderType.Grid;
         }
+        /// <summary>테스트에서 사용할 타일맵 객체를 만들고 설정합니다.</summary>
 
         private static Tilemap CreateTilemap(string objectName, Transform parent, bool addCollider)
         {
@@ -364,6 +373,7 @@ namespace Prohect_DOD_Undergird.World.Tests
 
             return tilemapObject.GetComponent<Tilemap>();
         }
+        /// <summary>테스트 대상의 비공개 설정값을 Reflection으로 지정합니다.</summary>
 
         private static void SetField(WorldGridTilemapView view, string fieldName, object value)
         {

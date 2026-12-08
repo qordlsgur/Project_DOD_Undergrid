@@ -14,6 +14,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
         private const float DensityThreshold = 0.66f;
         private const float StoneRatio = 0.35f;
         private static readonly WorldGridCoordinate PlayerStart = new WorldGridCoordinate(32, 32);
+        /// <summary>이 테스트는 <c>GenerateWalls_SameSeedAndSettings_ProducesSameTerrain</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void GenerateWalls_SameSeedAndSettings_ProducesSameTerrain()
@@ -28,6 +29,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(first.WallCount, second.WallCount);
             AssertSameWallData(first, second);
         }
+        /// <summary>이 테스트는 <c>GenerateWalls_DifferentSeed_ChangesTerrain</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void GenerateWalls_DifferentSeed_ChangesTerrain()
@@ -39,6 +41,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
 
             Assert.Greater(CountDifferences(first, second), 0, "다른 Seed는 벽 배치 또는 종류가 달라야 합니다.");
         }
+        /// <summary>이 테스트는 <c>GenerateWalls_WithOreDefinitions_IsDeterministicAndCreatesConfiguredMinerals</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void GenerateWalls_WithOreDefinitions_IsDeterministicAndCreatesConfiguredMinerals()
@@ -68,6 +71,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(WorldResourceType.Iron, iron.ResourceType);
             Assert.AreEqual(1, iron.ResourceAmount);
         }
+        /// <summary>이 테스트는 <c>ChunkGeneration_SameSeedAndChunks_ProducesSameTerrainRegardlessOfOrder</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ChunkGeneration_SameSeedAndChunks_ProducesSameTerrainRegardlessOfOrder()
@@ -81,6 +85,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(forward.WallCount, reverse.WallCount);
             AssertSameWallData(forward, reverse);
         }
+        /// <summary>이 테스트는 <c>ConnectChunkEntrances_AllActiveEntrancesAndMajorCaveShareOneComponent</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ConnectChunkEntrances_AllActiveEntrancesAndMajorCaveShareOneComponent()
@@ -105,6 +110,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             AssertChunkConnected(grid, origin, chunk, 32, eastEntrance, new WorldCellCoordinate(-16, -16));
             Assert.AreEqual(floorCountBeforeConnection, grid.FloorCount, "통로 생성은 바닥 데이터를 바꾸면 안 됩니다.");
         }
+        /// <summary>이 테스트는 <c>ConnectChunkEntrances_AdjacentNegativeChunksSharePassableBoundaryAndConnect</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ConnectChunkEntrances_AdjacentNegativeChunksSharePassableBoundaryAndConnect()
@@ -143,6 +149,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 westDoor,
                 eastDoor);
         }
+        /// <summary>이 테스트는 <c>ConnectChunkEntrances_UncreatedNeighborStillActivatesDeterministicEntrance</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ConnectChunkEntrances_UncreatedNeighborStillActivatesDeterministicEntrance()
@@ -171,6 +178,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             AssertChunkConnected(first, origin, chunk, 32, entrance, new WorldCellCoordinate(-24, 12));
             AssertSameWallData(first, second);
         }
+        /// <summary>이 테스트는 <c>ConnectChunkEntrances_RepeatedCallDoesNotChangeWallsOrRaiseCellChanged</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ConnectChunkEntrances_RepeatedCallDoesNotChangeWallsOrRaiseCellChanged()
@@ -204,6 +212,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             AssertWallSnapshot(grid, firstResult);
             Assert.AreEqual(0, secondRunEventCount, "연결이 완료된 청크를 다시 처리할 때 데이터 변경 이벤트가 없어야 합니다.");
         }
+        /// <summary>이 테스트는 <c>ConnectChunkEntrances_DoesNotCreateDoorwayAtWorldBoundaryOrModifyOutsideGrid</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ConnectChunkEntrances_DoesNotCreateDoorwayAtWorldBoundaryOrModifyOutsideGrid()
@@ -244,6 +253,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 0.58f));
             Assert.AreEqual(initialWallCount, grid.WallCount);
         }
+        /// <summary>이 테스트는 <c>ChunkGeneration_OnlyWritesCellsInsideRequestedNegativeChunk</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ChunkGeneration_OnlyWritesCellsInsideRequestedNegativeChunk()
@@ -279,6 +289,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 }
             }
         }
+        /// <summary>이 테스트는 <c>WorldChunkCoordinate_MapsNegativeWorldCellsWithFloorDivisionAndRoundTrips</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void WorldChunkCoordinate_MapsNegativeWorldCellsWithFloorDivisionAndRoundTrips()
@@ -296,6 +307,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(new WorldChunkCoordinate(-1, -2), boundaryChunk);
             Assert.AreEqual(new WorldGridCoordinate(0, 0), boundaryChunk.ToLocalCell(boundaryCell, 32));
         }
+        /// <summary>이 테스트는 <c>GenerateWalls_LeavesPlayerAndConfiguredSpawnAreasWalkable</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void GenerateWalls_LeavesPlayerAndConfiguredSpawnAreasWalkable()
@@ -313,6 +325,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             AssertSafeArea(grid, extraSafeCenters[0], 5);
             AssertSafeArea(grid, extraSafeCenters[1], 5);
         }
+        /// <summary>이 테스트는 <c>GenerateWalls_CreatesBothWallTypesAndWallsRemainMineable</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void GenerateWalls_CreatesBothWallTypesAndWallsRemainMineable()
@@ -360,6 +373,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(FloorType.Ground, floor.Type);
             Assert.IsTrue(grid.IsWalkable(mineableCoordinate));
         }
+        /// <summary>이 테스트는 <c>CarveCaves_RemovesOnlyWallsAndPreservesEveryFloorCell</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void CarveCaves_RemovesOnlyWallsAndPreservesEveryFloorCell()
@@ -377,6 +391,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(wallCountBefore - removedWallCount, grid.WallCount);
             AssertSafeArea(grid, PlayerStart, 5);
         }
+        /// <summary>이 테스트는 <c>ConnectMajorCaves_OnNonSquareNon64Grid_ConnectsLargeCaveAndLeavesTinyPocketIsolated</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ConnectMajorCaves_OnNonSquareNon64Grid_ConnectsLargeCaveAndLeavesTinyPocketIsolated()
@@ -430,6 +445,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.IsTrue(grid.TryGetFloor(new WorldGridCoordinate(22, 16), out _));
             Assert.IsFalse(grid.TryGetWall(new WorldGridCoordinate(22, 16), out _));
         }
+        /// <summary>테스트에서 사용할 그리드 객체를 만들고 설정합니다.</summary>
 
         private static WorldGrid CreateGrid()
         {
@@ -444,6 +460,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
 
             return grid;
         }
+        /// <summary>테스트에서 사용할 채워진 그리드 객체를 만들고 설정합니다.</summary>
 
         private static WorldGrid CreateFilledGrid(int width, int height, float originX, float originY)
         {
@@ -458,6 +475,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
 
             return grid;
         }
+        /// <summary>이 테스트는 <c>FillWithWalls</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         private static void FillWithWalls(WorldGrid grid)
         {
@@ -469,6 +487,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 }
             }
         }
+        /// <summary>이 테스트는 <c>CopyWallData</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         private static WorldWallData[] CopyWallData(WorldGrid grid)
         {
@@ -483,6 +502,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
 
             return snapshot;
         }
+        /// <summary>테스트 상태가 기대 조건과 일치하는지 확인합니다.</summary>
 
         private static void AssertWallSnapshot(WorldGrid grid, WorldWallData[] expected)
         {
@@ -500,6 +520,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 }
             }
         }
+        /// <summary>테스트용 청크 지형을 생성하고 연결 상태를 준비합니다.</summary>
 
         private static void GenerateChunkedTerrain(WorldGrid grid, bool reverseOrder)
         {
@@ -554,6 +575,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                     out _));
             }
         }
+        /// <summary>테스트 상태가 기대 조건과 일치하는지 확인합니다.</summary>
 
         private static void AssertChunkConnected(
             WorldGrid grid,
@@ -567,6 +589,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.IsTrue(grid.IsWalkable(new WorldGridCoordinate(target.X - gridOrigin.X, target.Y - gridOrigin.Y)));
             Assert.IsTrue(IsReachable(grid, gridOrigin, chunk, chunkSize, start, target));
         }
+        /// <summary>테스트 상태가 기대 조건과 일치하는지 확인합니다.</summary>
 
         private static void AssertWorldConnected(
             WorldGrid grid,
@@ -576,6 +599,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
         {
             Assert.IsTrue(IsReachable(grid, gridOrigin, null, 0, start, target));
         }
+        /// <summary>이 테스트는 <c>IsReachable</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         private static bool IsReachable(
             WorldGrid grid,
@@ -641,6 +665,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 }
             }
         }
+        /// <summary>이 테스트는 <c>IsOutsidePlayerSafeArea</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         private static bool IsOutsidePlayerSafeArea(int gridX, int gridY)
         {
@@ -648,6 +673,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             int worldY = gridY - 32;
             return worldX * worldX + worldY * worldY > 25;
         }
+        /// <summary>이 테스트는 <c>Generate</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         private static int Generate(WorldGrid grid, int seed, WorldGridCoordinate[] extraSafeCenters = null)
         {
@@ -670,6 +696,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 out _));
             return grid.WallCount;
         }
+        /// <summary>이 테스트는 <c>OpenRectangle</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         private static void OpenRectangle(WorldGrid grid, int minX, int minY, int maxX, int maxY)
         {
@@ -681,12 +708,14 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 }
             }
         }
+        /// <summary>이 테스트는 <c>OpenCell</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         private static void OpenCell(WorldGrid grid, WorldGridCoordinate coordinate)
         {
             Assert.IsTrue(grid.TryDamageWall(coordinate, 10, out _, out bool wasDestroyed));
             Assert.IsTrue(wasDestroyed);
         }
+        /// <summary>테스트 상태가 기대 조건과 일치하는지 확인합니다.</summary>
 
         private static void AssertSafeArea(WorldGrid grid, WorldGridCoordinate center, int radius)
         {
@@ -704,6 +733,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 }
             }
         }
+        /// <summary>테스트 상태가 기대 조건과 일치하는지 확인합니다.</summary>
 
         private static void AssertSameWallData(WorldGrid first, WorldGrid second)
         {
@@ -728,6 +758,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 }
             }
         }
+        /// <summary>이 테스트는 <c>GenerateWithOres</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         private static void GenerateWithOres(WorldGrid grid, int seed, WorldOreDefinition[] ores)
         {
@@ -743,6 +774,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 null,
                 ores);
         }
+        /// <summary>이 테스트는 <c>CountWallType</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         private static int CountWallType(WorldGrid grid, WallType type)
         {
@@ -760,6 +792,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
 
             return count;
         }
+        /// <summary>조건에 맞는 검색 벽 대상을 검색하고 결과를 반환합니다.</summary>
 
         private static WorldGridCoordinate FindWall(WorldGrid grid, WallType type)
         {
@@ -778,6 +811,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.Fail($"{type} 벽을 생성하지 못했습니다.");
             return default;
         }
+        /// <summary>이 테스트는 <c>CountDifferences</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         private static int CountDifferences(WorldGrid first, WorldGrid second)
         {

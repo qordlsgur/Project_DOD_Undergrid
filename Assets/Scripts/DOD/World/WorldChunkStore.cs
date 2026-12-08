@@ -32,12 +32,13 @@ namespace Prohect_DOD_Undergird.DOD.World
         Failed
     }
 
-    /// <summary>절대 월드 셀 좌표에서 발생한 청크 데이터 변경 정보입니다.</summary>
+    /// <summary>절대 셀 좌표와 변경 계층·종류를 보관합니다.</summary>
     public readonly struct WorldCellChange
     {
         public WorldCellCoordinate Coordinate { get; }
         public WorldGridLayer Layer { get; }
         public WorldGridChangeKind Kind { get; }
+        /// <summary>절대 셀 좌표와 변경된 셀 데이터를 전달하는 이벤트 값입니다.</summary>
 
         internal WorldCellChange(
             WorldCellCoordinate coordinate,
@@ -56,6 +57,7 @@ namespace Prohect_DOD_Undergird.DOD.World
     /// </summary>
     public sealed class WorldChunkStore
     {
+        /// <summary>벽 존재 여부와 데이터를 한 비교 기준으로 보관합니다.</summary>
         private readonly struct WallStateSnapshot
         {
             public readonly bool HasWall;
@@ -64,6 +66,7 @@ namespace Prohect_DOD_Undergird.DOD.World
             public readonly int CurrentDurability;
             public readonly WorldResourceType ResourceType;
             public readonly int ResourceAmount;
+            /// <summary>벽의 존재 여부와 데이터가 스냅샷과 일치하는지 비교합니다.</summary>
 
             public WallStateSnapshot(bool hasWall, WorldWallData wall)
             {
@@ -74,6 +77,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 ResourceType = hasWall ? wall.ResourceType : WorldResourceType.None;
                 ResourceAmount = hasWall ? wall.ResourceAmount : 0;
             }
+            /// <summary>벽의 존재 여부와 데이터가 스냅샷과 일치하는지 비교합니다.</summary>
 
             public bool Matches(WallStateSnapshot other)
             {
@@ -82,11 +86,13 @@ namespace Prohect_DOD_Undergird.DOD.World
                        ResourceType == other.ResourceType && ResourceAmount == other.ResourceAmount;
             }
         }
+        /// <summary>생성 기준 상태와 현재 벽 상태의 차이를 기록합니다.</summary>
 
         private readonly struct WallMutation
         {
             public readonly WallStateSnapshot Baseline;
             public readonly WallStateSnapshot Current;
+            /// <summary>청크의 데이터 상태와 변경 기록을 초기화합니다.</summary>
 
             public WallMutation(WallStateSnapshot baseline, WallStateSnapshot current)
             {
@@ -94,6 +100,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 Current = current;
             }
         }
+        /// <summary>청크의 데이터 상태와 변경 기록을 초기화합니다.</summary>
 
         private sealed class ChunkRecord
         {
@@ -526,6 +533,7 @@ namespace Prohect_DOD_Undergird.DOD.World
             localCell = new WorldGridCoordinate((int)localX, (int)localY);
             return true;
         }
+        /// <summary>그리드 변경 이벤트를 구독해 플레이어 변경 기록을 연결합니다.</summary>
 
         private void SubscribeToGridChanges(ChunkRecord record)
         {
@@ -538,6 +546,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 change.Kind));
             record.Grid.CellChanged += record.ChangeHandler;
         }
+        /// <summary>플레이어의 벽 변경 상태를 청크 재생성 기록에 저장합니다.</summary>
 
         internal void RecordPlayerWallMutation(
             WorldCellCoordinate worldCell,
@@ -577,6 +586,7 @@ namespace Prohect_DOD_Undergird.DOD.World
 
             mutations[worldCell] = new WallMutation(baseline, current);
         }
+        /// <summary>원하는 스냅샷에 맞춰 청크 그리드의 벽을 배치하거나 제거합니다.</summary>
 
         private static bool ApplyWallState(
             WorldGrid grid,
@@ -639,6 +649,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 out _,
                 out bool wasDesiredDestroyed) && !wasDesiredDestroyed;
         }
+        /// <summary>청크 좌표에 해당하는 셀 경계를 계산합니다.</summary>
 
         private bool TryGetChunkCellBounds(
             WorldChunkCoordinate chunk,
@@ -658,6 +669,7 @@ namespace Prohect_DOD_Undergird.DOD.World
             maximumYExclusive = Math.Min(chunkMaximumY, worldBounds.MaximumYExclusive);
             return minimumX < maximumXExclusive && minimumY < maximumYExclusive;
         }
+        /// <summary>현재 청크 데이터 상태를 셀 접근 결과로 변환합니다.</summary>
 
         private static WorldCellAccessStatus ToAccessStatus(WorldChunkDataState state)
         {
@@ -671,11 +683,13 @@ namespace Prohect_DOD_Undergird.DOD.World
                 default: return WorldCellAccessStatus.Unloaded;
             }
         }
+        /// <summary>값이 유한하고 양수인지 검사합니다.</summary>
 
         private static bool IsFinitePositive(float value)
         {
             return IsFinite(value) && value > 0f;
         }
+        /// <summary>값이 유한한지 검사합니다.</summary>
 
         private static bool IsFinite(float value)
         {

@@ -10,6 +10,7 @@ using EntityId = Prohect_DOD_Undergird.DOD.Entity.EntityId;
 
 namespace Prohect_DOD_Undergird.Combat.Tests
 {
+    /// <summary>테스트 적 종류별 생성과 전투 데이터 독립성을 검증합니다.</summary>
     public class CombatTestEnemySpawnerPlayModeTests
     {
         private readonly List<GameObject> objectsToDestroy = new List<GameObject>();
@@ -19,6 +20,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
         private GameObject bootstrapObject;
         private GameObject playerObject;
         private GameObject spawnerObject;
+        /// <summary>이 테스트는 <c>Start_SpawnsDifferentEnemyTypesWithIndependentCombatState</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Start_SpawnsDifferentEnemyTypesWithIndependentCombatState()
@@ -96,6 +98,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(goblin != null, Is.True);
             Assert.That(goblinReceiver.CurrentHealth, Is.EqualTo(goblinData.MaxHealth));
         }
+        /// <summary>테스트에서 생성한 객체와 임시 상태를 정리합니다.</summary>
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -114,6 +117,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
 
             yield return null;
         }
+        /// <summary>테스트에서 사용할 적 데이터 객체를 만들고 설정합니다.</summary>
 
         private EnemyData CreateEnemyData(
             string enemyName,
@@ -139,6 +143,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             SetField(data, "investigationDuration", investigationDuration);
             return data;
         }
+        /// <summary>테스트에서 사용할 적 원본 객체를 만들고 설정합니다.</summary>
 
         private GameObject CreateEnemyTemplate(string objectName, EnemyData data)
         {
@@ -153,6 +158,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             template.AddComponent<EnemyAttackAI>();
             return template;
         }
+        /// <summary>테스트에서 사용할 생성 객체를 만들고 설정합니다.</summary>
 
         private static Array CreateSpawnEntries(GameObject slimePrefab, GameObject goblinPrefab)
         {
@@ -166,6 +172,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             entries.SetValue(CreateSpawnEntry(entryType, goblinPrefab), 1);
             return entries;
         }
+        /// <summary>테스트에서 사용할 생성 객체를 만들고 설정합니다.</summary>
 
         private static object CreateSpawnEntry(Type entryType, GameObject prefab)
         {
@@ -174,6 +181,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             SetField(entry, "spawnCount", 1);
             return entry;
         }
+        /// <summary>스포너가 만든 적 오브젝트를 수집합니다.</summary>
 
         private void CollectSpawnedEnemies(EnemyData slimeData, EnemyData goblinData)
         {
@@ -188,6 +196,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
                 }
             }
         }
+        /// <summary>조건에 맞는 검색 대상을 검색하고 결과를 반환합니다.</summary>
 
         private EnemyCombatInitializer FindInitializer(EnemyData data)
         {
@@ -203,6 +212,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.Fail($"{data.EnemyName} 적 초기화 컴포넌트를 찾지 못했습니다.");
             return null;
         }
+        /// <summary>테스트 중 생성한 Unity 오브젝트를 정리합니다.</summary>
 
         private static void DestroyObjects(List<GameObject> targets)
         {
@@ -214,6 +224,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
                 }
             }
         }
+        /// <summary>테스트 대상의 비공개 설정값을 Reflection으로 지정합니다.</summary>
 
         private static void SetField(object target, string fieldName, object value)
         {

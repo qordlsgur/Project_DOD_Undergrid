@@ -22,6 +22,7 @@ namespace Prohect_DOD_Undergird.World.Tests
         private Tile stoneWallTile;
         private Texture2D tileTexture;
         private Sprite tileSprite;
+        /// <summary>각 테스트가 독립적으로 실행되도록 필요한 데이터와 객체를 준비합니다.</summary>
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -47,6 +48,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             Physics2D.SyncTransforms();
             yield return new WaitForFixedUpdate();
         }
+        /// <summary>테스트에서 생성한 객체와 임시 상태를 정리합니다.</summary>
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -83,6 +85,7 @@ namespace Prohect_DOD_Undergird.World.Tests
 
             yield return null;
         }
+        /// <summary>이 테스트는 <c>DisplayAndRemoveChunk_UpdatesOnlyItsTilesAndColliderShapes</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator DisplayAndRemoveChunk_UpdatesOnlyItsTilesAndColliderShapes()
@@ -116,6 +119,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             Assert.IsTrue(store.TryUnloadChunk(leftChunk));
             Assert.AreEqual(WorldChunkDataState.Unloaded, store.GetDataState(leftChunk));
         }
+        /// <summary>이 테스트는 <c>MiningDisplayedChunk_UpdatesTileAndPhysicalShapeButKeepsSameTileDuringDamage</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator MiningDisplayedChunk_UpdatesTileAndPhysicalShapeButKeepsSameTileDuringDamage()
@@ -147,6 +151,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             Assert.IsFalse(wallCollider.OverlapPoint(wallCenter));
             Assert.IsTrue(world.GetWalkability(wallCell) == WorldCellWalkability.Walkable);
         }
+        /// <summary>이 테스트는 <c>HiddenChunkChanges_AppearOnlyAfterThatChunkIsDisplayed</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator HiddenChunkChanges_AppearOnlyAfterThatChunkIsDisplayed()
@@ -171,11 +176,13 @@ namespace Prohect_DOD_Undergird.World.Tests
             Assert.IsTrue(wallCollider.OverlapPoint(new Vector2(0.5f, -1.5f)));
             yield return null;
         }
+        /// <summary>테스트에서 사용할 테스트 객체 객체를 만들고 설정합니다.</summary>
 
         private static WorldChunkStore CreateStore(WorldCellBounds bounds, int chunkSize)
         {
             return new WorldChunkStore(bounds, chunkSize, 1f, 1f);
         }
+        /// <summary>테스트에서 사용할 준비 청크 객체를 만들고 설정합니다.</summary>
 
         private static void CreateReadyChunk(
             WorldChunkStore store,
@@ -201,6 +208,7 @@ namespace Prohect_DOD_Undergird.World.Tests
 
             Assert.IsTrue(store.TryMarkReady(chunk));
         }
+        /// <summary>테스트에서 사용할 타일 객체를 만들고 설정합니다.</summary>
 
         private void CreateTiles()
         {
@@ -217,6 +225,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             soilWallTile = CreateTile(Tile.ColliderType.Grid);
             stoneWallTile = CreateTile(Tile.ColliderType.Grid);
         }
+        /// <summary>테스트에서 사용할 타일 객체를 만들고 설정합니다.</summary>
 
         private Tile CreateTile(Tile.ColliderType colliderType)
         {
@@ -225,6 +234,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             tile.colliderType = colliderType;
             return tile;
         }
+        /// <summary>테스트에서 사용할 타일맵 객체를 만들고 설정합니다.</summary>
 
         private static Tilemap CreateTilemap(string objectName, Transform parent, bool addCollider)
         {
@@ -237,6 +247,7 @@ namespace Prohect_DOD_Undergird.World.Tests
 
             return tilemapObject.GetComponent<Tilemap>();
         }
+        /// <summary>테스트 대상의 비공개 설정값을 Reflection으로 지정합니다.</summary>
 
         private void SetField(string fieldName, object value)
         {

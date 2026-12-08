@@ -11,6 +11,7 @@ namespace Prohect_DOD_Undergird.DOD.Entity.Tests
     public class EntityManagerTests
     {
         private EntityManager manager;
+        /// <summary>각 테스트가 독립적으로 실행되도록 필요한 데이터와 객체를 준비합니다.</summary>
 
         [SetUp]
         public void SetUp()

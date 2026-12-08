@@ -81,16 +81,19 @@ namespace Prohect_DOD_Undergird.Combat
                 SubscribeEvents();
             }
         }
+        /// <summary>활성화 시 이벤트를 구독하고 최신 상태를 반영합니다.</summary>
 
         private void OnEnable()
         {
             SubscribeEvents();
         }
+        /// <summary>비활성화 시 이벤트 구독을 해제해 불필요한 호출을 막습니다.</summary>
 
         private void OnDisable()
         {
             UnsubscribeEvents();
         }
+        /// <summary>오브젝트 종료 전에 외부 이벤트 구독을 정리합니다.</summary>
 
         private void OnDestroy()
         {
@@ -158,6 +161,7 @@ namespace Prohect_DOD_Undergird.Combat
             combatManager.OnDied -= HandleDied;
             isSubscribed = false;
         }
+        /// <summary>적용된 피해량을 Unity 이벤트 구독자에게 전달합니다.</summary>
 
         private void HandleDamaged(EntityId targetId, int damageAmount)
         {
@@ -166,6 +170,7 @@ namespace Prohect_DOD_Undergird.Combat
                 OnDamaged?.Invoke(damageAmount);
             }
         }
+        /// <summary>적용된 회복량을 Unity 이벤트 구독자에게 전달합니다.</summary>
 
         private void HandleHealed(EntityId targetId, int healAmount)
         {
@@ -174,6 +179,7 @@ namespace Prohect_DOD_Undergird.Combat
                 OnHealed?.Invoke(healAmount);
             }
         }
+        /// <summary>사망 확정 이벤트를 Unity 이벤트 구독자에게 전달합니다.</summary>
 
         private void HandleDied(EntityId targetId)
         {

@@ -4,7 +4,8 @@
     "references": [
         "Prohect_DOD_Undergird.DOD.World",
         "Prohect_DOD_Undergird.World",
-        "UnityEngine.TestRunner"
+        "UnityEngine.TestRunner",
+        "Unity.ugui"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

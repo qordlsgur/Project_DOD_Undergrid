@@ -14,6 +14,7 @@ namespace Prohect_DOD_Undergird.Combat
         private CombatReceiver playerReceiver;
         // Update마다 피해를 주지 않도록 다음 공격 가능 시각을 보관합니다.
         private float nextAttackTime;
+        /// <summary>필요한 컴포넌트 참조를 가져오고 초기 상태를 준비합니다.</summary>
 
         private void Awake()
         {
@@ -30,6 +31,7 @@ namespace Prohect_DOD_Undergird.Combat
             playerReceiver = target;
             nextAttackTime = 0f;
         }
+        /// <summary>현재 입력을 읽고 동작 상태를 갱신합니다.</summary>
 
         private void Update()
         {

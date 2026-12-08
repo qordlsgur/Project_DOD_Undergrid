@@ -27,6 +27,7 @@ namespace Prohect_DOD_Undergird.World.Tests
         private WorldGridTilemapView tilemapView;
         private WorldChunkStreamer streamer;
         private Collider2D playerCollider;
+        /// <summary>각 테스트가 독립적으로 실행되도록 필요한 데이터와 객체를 준비합니다.</summary>
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -69,6 +70,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             Physics2D.SyncTransforms();
             yield return null;
         }
+        /// <summary>테스트에서 생성한 객체와 임시 상태를 정리합니다.</summary>
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -82,6 +84,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             if (tileTexture != null) Object.Destroy(tileTexture);
             yield return null;
         }
+        /// <summary>이 테스트는 <c>Movement_RemainsLockedUntilInitialCoreAndVisibleChunksAreReady</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Movement_RemainsLockedUntilInitialCoreAndVisibleChunksAreReady()
@@ -104,6 +107,7 @@ namespace Prohect_DOD_Undergird.World.Tests
                 Vector2.right,
                 0.02f));
         }
+        /// <summary>이 테스트는 <c>Start_GeneratesPlayerCenteredFiveByFiveAndDisplaysPriorityThreeByThree</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Start_GeneratesPlayerCenteredFiveByFiveAndDisplaysPriorityThreeByThree()
@@ -128,6 +132,7 @@ namespace Prohect_DOD_Undergird.World.Tests
                 }
             }
         }
+        /// <summary>이 테스트는 <c>WorldEdge_ClipsTheRetainedRangeWithoutCreatingOutOfBoundsChunks</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator WorldEdge_ClipsTheRetainedRangeWithoutCreatingOutOfBoundsChunks()
@@ -142,6 +147,7 @@ namespace Prohect_DOD_Undergird.World.Tests
                 bootstrap.ChunkStore.GetDataState(new WorldChunkCoordinate(4, 0)));
             Assert.LessOrEqual(bootstrap.ChunkStore.LoadedChunkCount, 25);
         }
+        /// <summary>이 테스트는 <c>CameraAspectAndViewSize_DisplayVisibleChunksOutsidePriorityThreeByThree</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator CameraAspectAndViewSize_DisplayVisibleChunksOutsidePriorityThreeByThree()
@@ -159,6 +165,30 @@ namespace Prohect_DOD_Undergird.World.Tests
                 GetPresentationState(bootstrap.ChunkStore, visibleOuterChunk));
             Assert.IsNotNull(wallTilemap.GetComponent<TilemapCollider2D>());
         }
+
+        /// <summary>직교 크기 9와 화면 비율로 정확한 표시 청크 범위를 계산하는지 검증합니다.</summary>
+        [UnityTest]
+        public IEnumerator CameraSizeNine_CalculatesVisibleChunkRangeFromOrthographicExtents()
+        {
+            yield return WaitForInitialRegion();
+            Camera camera = cameraObject.GetComponent<Camera>();
+            camera.orthographicSize = 9f;
+            camera.aspect = 16f / 9f;
+
+            MethodInfo rangeMethod = typeof(WorldChunkStreamer).GetMethod(
+                "TryGetCameraChunkRange",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.IsNotNull(rangeMethod, "카메라 표시 청크 범위 계산 메서드를 찾을 수 없습니다.");
+            object[] arguments = { null };
+
+            Assert.IsTrue((bool)rangeMethod.Invoke(streamer, arguments));
+            object range = arguments[0];
+            Assert.AreEqual(-1, GetRangeValue(range, "MinimumX"));
+            Assert.AreEqual(-1, GetRangeValue(range, "MinimumY"));
+            Assert.AreEqual(0, GetRangeValue(range, "MaximumX"));
+            Assert.AreEqual(0, GetRangeValue(range, "MaximumY"));
+        }
+        /// <summary>이 테스트는 <c>LeavingFiveByFive_UnloadsOldChunkAndRestoresMinedDurabilityOnReturn</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator LeavingFiveByFive_UnloadsOldChunkAndRestoresMinedDurabilityOnReturn()
@@ -190,6 +220,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             Assert.AreEqual(WorldCellAccessStatus.Ready, access);
             Assert.IsTrue(bootstrap.ChunkStore.GetRecordedWallMutationCount(new WorldChunkCoordinate(0, 0)) > 0);
         }
+        /// <summary>이 테스트는 <c>UnreadyDashPath_IsQueuedBeforeStartAndPinnedUntilReleased</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator UnreadyDashPath_IsQueuedBeforeStartAndPinnedUntilReleased()
@@ -233,6 +264,7 @@ namespace Prohect_DOD_Undergird.World.Tests
                 () => bootstrap.ChunkStore.GetDataState(dashChunk) == WorldChunkDataState.Unloaded,
                 80);
         }
+        /// <summary>이 테스트는 <c>MovementGate_RejectsSweepIntoUnpreparedChunks</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator MovementGate_RejectsSweepIntoUnpreparedChunks()
@@ -254,6 +286,7 @@ namespace Prohect_DOD_Undergird.World.Tests
                 1f));
             yield return null;
         }
+        /// <summary>조건에 맞는 검색 벽 셀 대상을 검색하고 결과를 반환합니다.</summary>
 
         private static WorldCellCoordinate FindWallCell(WorldGridWorld world)
         {
@@ -273,6 +306,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             Assert.Fail("중앙 청크에서 변경 데이터를 검증할 벽을 찾지 못했습니다.");
             return default;
         }
+        /// <summary>테스트용 월드 초기화 설정을 주입합니다.</summary>
 
         private void ConfigureBootstrap()
         {
@@ -299,6 +333,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             SetField(bootstrap, "chunkSize", 32);
             SetField(bootstrap, "useChunkStreaming", true);
         }
+        /// <summary>테스트에 필요한 청크 스트리밍 참조와 처리량을 설정합니다.</summary>
 
         private void ConfigureStreamer(Camera camera)
         {
@@ -316,6 +351,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             SetField(streamer, "maxChunkDisplaysRemovedPerFrame", 8);
             SetField(streamer, "maxChunksUnloadedPerFrame", 8);
         }
+        /// <summary>초기 필수 청크가 준비될 때까지 프레임과 물리 갱신을 기다립니다.</summary>
 
         private IEnumerator WaitForInitialRegion()
         {
@@ -323,6 +359,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             yield return WaitUntil(() => streamer.IsInitialRegionReady, 180);
             Assert.IsTrue(streamer.IsInitialRegionReady);
         }
+        /// <summary>조건이 참이 될 때까지 제한 시간 안에서 프레임을 기다립니다.</summary>
 
         private static IEnumerator WaitUntil(System.Func<bool> predicate, int maximumFrames)
         {
@@ -335,6 +372,7 @@ namespace Prohect_DOD_Undergird.World.Tests
 
             Assert.IsTrue(predicate(), $"조건이 {maximumFrames} 프레임 안에 충족되지 않았습니다.");
         }
+        /// <summary>플레이어를 지정 위치로 이동시켜 테스트 조건을 구성합니다.</summary>
 
         private void MovePlayerTo(Vector2 position)
         {
@@ -343,6 +381,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             cameraObject.transform.position = new Vector3(position.x - 0.5f, position.y - 0.5f, -10f);
             Physics2D.SyncTransforms();
         }
+        /// <summary>청크의 표시 여부를 확인합니다.</summary>
 
         private bool IsDisplayed(WorldChunkCoordinate chunk)
         {
@@ -350,6 +389,7 @@ namespace Prohect_DOD_Undergird.World.Tests
                    bootstrap.ChunkStore.TryGetPresentationState(chunk, out WorldChunkPresentationState state) &&
                    state == WorldChunkPresentationState.Displayed;
         }
+        /// <summary>테스트에서 확인할 표시 상태 값을 조회합니다.</summary>
 
         private static WorldChunkPresentationState GetPresentationState(
             WorldChunkStore store,
@@ -358,6 +398,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             Assert.IsTrue(store.TryGetPresentationState(chunk, out WorldChunkPresentationState state));
             return state;
         }
+        /// <summary>테스트에서 사용할 타일 객체를 만들고 설정합니다.</summary>
 
         private void CreateTiles()
         {
@@ -369,6 +410,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             groundTile = CreateTile(Tile.ColliderType.None);
             soilWallTile = CreateTile(Tile.ColliderType.Grid);
         }
+        /// <summary>테스트에서 사용할 타일 객체를 만들고 설정합니다.</summary>
 
         private Tile CreateTile(Tile.ColliderType colliderType)
         {
@@ -377,6 +419,7 @@ namespace Prohect_DOD_Undergird.World.Tests
             tile.colliderType = colliderType;
             return tile;
         }
+        /// <summary>테스트에서 사용할 타일맵 객체를 만들고 설정합니다.</summary>
 
         private static Tilemap CreateTilemap(string objectName, Transform parent, bool withCollider)
         {
@@ -389,6 +432,7 @@ namespace Prohect_DOD_Undergird.World.Tests
 
             return tilemapObject.GetComponent<Tilemap>();
         }
+        /// <summary>테스트 대상의 비공개 설정값을 Reflection으로 지정합니다.</summary>
 
         private static void SetField(object target, string fieldName, object value)
         {
@@ -397,6 +441,17 @@ namespace Prohect_DOD_Undergird.World.Tests
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.IsNotNull(field, $"{fieldName} 필드를 찾을 수 없습니다.");
             field.SetValue(target, value);
+        }
+
+        /// <summary>비공개 카메라 범위 결과의 지정 좌표를 테스트에서 읽습니다.</summary>
+        private static int GetRangeValue(object range, string fieldName)
+        {
+            Assert.IsNotNull(range);
+            FieldInfo field = range.GetType().GetField(
+                fieldName,
+                BindingFlags.Instance | BindingFlags.Public);
+            Assert.IsNotNull(field, $"{fieldName} 범위 값을 찾을 수 없습니다.");
+            return (int)field.GetValue(range);
         }
     }
 }

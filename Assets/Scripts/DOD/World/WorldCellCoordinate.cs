@@ -9,22 +9,26 @@ namespace Prohect_DOD_Undergird.DOD.World
     {
         public int X { get; }
         public int Y { get; }
+        /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
 
         public WorldCellCoordinate(int x, int y)
         {
             X = x;
             Y = y;
         }
+        /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
 
         public bool Equals(WorldCellCoordinate other)
         {
             return X == other.X && Y == other.Y;
         }
+        /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
 
         public override bool Equals(object obj)
         {
             return obj is WorldCellCoordinate other && Equals(other);
         }
+        /// <summary>값 비교에 일관된 해시 코드를 반환합니다.</summary>
 
         public override int GetHashCode()
         {
@@ -54,6 +58,7 @@ namespace Prohect_DOD_Undergird.DOD.World
         public long MinimumY { get; }
         public long MaximumXExclusive { get; }
         public long MaximumYExclusive { get; }
+        /// <summary>월드 셀 영역의 최소·최대 경계 값을 생성합니다.</summary>
 
         public WorldCellBounds(
             long minimumX,

@@ -7,10 +7,12 @@ using Prohect_DOD_Undergird.Combat;
 
 namespace Prohect_DOD_Undergird.Combat.Tests
 {
+    /// <summary>플레이어 전투 초기화와 사망 처리를 검증합니다.</summary>
     public class PlayerCombatPlayModeTests
     {
         private GameObject bootstrapObject;
         private GameObject playerObject;
+        /// <summary>이 테스트는 <c>Initialize_RegistersPlayerWithDefaultHealthAndPreventsDuplicateEntity</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Initialize_RegistersPlayerWithDefaultHealthAndPreventsDuplicateEntity()
@@ -34,6 +36,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(initializer.EntityId, Is.EqualTo(firstId));
             Assert.That(receiver.CurrentHealth, Is.EqualTo(100));
         }
+        /// <summary>테스트에서 생성한 객체와 임시 상태를 정리합니다.</summary>
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -50,12 +53,14 @@ namespace Prohect_DOD_Undergird.Combat.Tests
 
             yield return null;
         }
+        /// <summary>테스트에서 사용할 초기화기 객체를 만들고 설정합니다.</summary>
 
         private CombatBootstrap CreateBootstrap()
         {
             bootstrapObject = new GameObject("PlayerCombatTestBootstrap");
             return bootstrapObject.AddComponent<CombatBootstrap>();
         }
+        /// <summary>테스트 대상의 비공개 설정값을 Reflection으로 지정합니다.</summary>
 
         private static void SetField(object target, string fieldName, object value)
         {
@@ -67,11 +72,13 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             field.SetValue(target, value);
         }
     }
+    /// <summary>플레이어 사망 시 입력과 이동 중단을 검증합니다.</summary>
 
     public class PlayerDeathHandlerPlayModeTests
     {
         private GameObject bootstrapObject;
         private GameObject playerObject;
+        /// <summary>이 테스트는 <c>OnDied_DisablesPlayerMovementAndInputOnce</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator OnDied_DisablesPlayerMovementAndInputOnce()
@@ -106,6 +113,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(deathEventCount, Is.EqualTo(1));
             Assert.That(playerObject == null, Is.False);
         }
+        /// <summary>테스트에서 생성한 객체와 임시 상태를 정리합니다.</summary>
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -122,6 +130,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
 
             yield return null;
         }
+        /// <summary>테스트 대상의 비공개 설정값을 Reflection으로 지정합니다.</summary>
 
         private static void SetField(object target, string fieldName, object value)
         {

@@ -18,6 +18,7 @@ namespace Prohect_DOD_Undergird.Combat
         /// 엔티티의 체력과 전투 상태를 관리하는 공유 매니저입니다.
         /// </summary>
         public CombatManager CombatManager { get; private set; }
+        /// <summary>필요한 컴포넌트 참조를 가져오고 초기 상태를 준비합니다.</summary>
 
         private void Awake()
         {

@@ -10,6 +10,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
         private WorldCellBounds bounds;
         private WorldChunkStore store;
         private WorldGridWorld world;
+        /// <summary>각 테스트가 독립적으로 실행되도록 필요한 데이터와 객체를 준비합니다.</summary>
 
         [SetUp]
         public void SetUp()
@@ -18,6 +19,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             store = new WorldChunkStore(bounds, 32, 1f, 1f, -10f, 4f);
             world = new WorldGridWorld(store);
         }
+        /// <summary>테스트에서 확인할 청크 주소 양수 음수 및 경계 셀 값을 조회합니다.</summary>
 
         [Test]
         public void TryGetChunkAddress_MapsPositiveNegativeAndBoundaryCells()
@@ -30,6 +32,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.IsFalse(store.TryGetChunkAddress(new WorldCellCoordinate(-3, 0), out _, out _));
             Assert.IsFalse(store.TryGetChunkAddress(new WorldCellCoordinate(35, 0), out _, out _));
         }
+        /// <summary>테스트에서 확인할 청크 주소 정수 좌표 없이 오버플로 값을 조회합니다.</summary>
 
         [Test]
         public void TryGetChunkAddress_HandlesIntegerCoordinateLimitsWithoutOverflow()
@@ -58,6 +61,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(715827882, maximumChunk.X);
             Assert.AreEqual(1, maximumLocal.X);
         }
+        /// <summary>이 테스트는 <c>ChunkCoordinateConversions_HandlePartialChunksAtIntegerLimits</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ChunkCoordinateConversions_HandlePartialChunksAtIntegerLimits()
@@ -79,6 +83,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 new WorldChunkCoordinate(maximumChunk.X + 1, maximumChunk.Y).ToWorldCell(
                     new WorldGridCoordinate(0, 0), chunkSize));
         }
+        /// <summary>이 테스트는 <c>CellQueries_DistinguishUnloadedQueuedGeneratingFailedAndOutOfBounds</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void CellQueries_DistinguishUnloadedQueuedGeneratingFailedAndOutOfBounds()
@@ -109,6 +114,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(WorldCellAccessStatus.OutOfWorldBounds, world.GetAccessStatus(new WorldCellCoordinate(35, 0)));
             Assert.AreEqual(WorldCellWalkability.OutOfWorldBounds, world.GetWalkability(new WorldCellCoordinate(35, 0)));
         }
+        /// <summary>이 테스트는 <c>WorldPositionConversion_HandlesNegativeCellsAndWorldEdges</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void WorldPositionConversion_HandlesNegativeCellsAndWorldEdges()
@@ -122,6 +128,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.IsFalse(world.TryWorldPositionToCell(25f, 36f, out _));
             Assert.IsFalse(world.TryWorldPositionToCell(float.NaN, 4f, out _));
         }
+        /// <summary>이 테스트는 <c>CellCenterConversion_RoundTripsWithoutLoadingChunkData</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void CellCenterConversion_RoundTripsWithoutLoadingChunkData()
@@ -134,6 +141,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(cell, roundTrip);
             Assert.AreEqual(WorldChunkDataState.Unloaded, store.GetDataState(new WorldChunkCoordinate(-1, -1)));
         }
+        /// <summary>이 테스트는 <c>PartialEdgeChunk_ContainsOnlyCellsInsideWorldBounds</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void PartialEdgeChunk_ContainsOnlyCellsInsideWorldBounds()
@@ -161,6 +169,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.IsFalse(world.TryGetFloor(new WorldCellCoordinate(-3, -1), out _, out status));
             Assert.AreEqual(WorldCellAccessStatus.OutOfWorldBounds, status);
         }
+        /// <summary>이 테스트는 <c>WorldApi_UsesIndependentChunkGridsAndForwardsAbsoluteChanges</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void WorldApi_UsesIndependentChunkGridsAndForwardsAbsoluteChanges()
@@ -202,6 +211,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.IsTrue(world.TryGetFloor(firstCell, out WorldFloorData floor, out _));
             Assert.AreEqual(FloorType.Ground, floor.Type);
         }
+        /// <summary>이 테스트는 <c>ChunkStateTransitions_KeepPresentationSeparateAndProtectDisplayedData</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ChunkStateTransitions_KeepPresentationSeparateAndProtectDisplayedData()
@@ -227,6 +237,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(WorldChunkDataState.Unloaded, store.GetDataState(chunk));
             Assert.AreEqual(0, store.LoadedChunkCount);
         }
+        /// <summary>이 테스트는 <c>KnownChunkSnapshot_TracksRequestsAndQueuedRequestsCanBeCancelled</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void KnownChunkSnapshot_TracksRequestsAndQueuedRequestsCanBeCancelled()
@@ -246,6 +257,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.IsFalse(store.TryForgetFailedChunk(failed));
             Assert.AreEqual(WorldChunkDataState.Unloaded, store.GetDataState(failed));
         }
+        /// <summary>이 테스트는 <c>ExistingWorldGridBehavior_RemainsAvailableInsideReadyChunk</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ExistingWorldGridBehavior_RemainsAvailableInsideReadyChunk()
@@ -264,6 +276,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.IsTrue(world.TryGetFloor(cell, out WorldFloorData floor, out _));
             Assert.AreEqual(FloorType.Stone, floor.Type);
         }
+        /// <summary>테스트에서 사용할 준비 청크 객체를 만들고 설정합니다.</summary>
 
         private WorldGrid CreateReadyChunk(WorldChunkCoordinate chunk)
         {
@@ -272,12 +285,14 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.IsTrue(store.TryMarkReady(chunk));
             return grid;
         }
+        /// <summary>테스트에서 확인할 표시 값을 조회합니다.</summary>
 
         private WorldChunkPresentationState GetPresentation(WorldChunkCoordinate chunk)
         {
             Assert.IsTrue(store.TryGetPresentationState(chunk, out WorldChunkPresentationState state));
             return state;
         }
+        /// <summary>테스트 상태가 기대 조건과 일치하는지 확인합니다.</summary>
 
         private void AssertAddress(
             WorldCellCoordinate worldCell,

@@ -7,6 +7,7 @@ using Prohect_DOD_Undergird.Combat;
 
 namespace Prohect_DOD_Undergird.Combat.Tests
 {
+    /// <summary>적의 감지, 추적, 조사 상태 전환을 검증합니다.</summary>
     public class EnemyChaseAIPlayModeTests
     {
         private const float InvestigationArrivalTolerance = 0.1f;
@@ -16,6 +17,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
         private EnemyData enemyData;
         private Rigidbody2D enemyBody;
         private EnemyChaseAI chaseAI;
+        /// <summary>이 테스트는 <c>FixedUpdate_ChasesInsideDetectionStopsAtDistanceAndUsesDataSpeed</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator FixedUpdate_ChasesInsideDetectionStopsAtDistanceAndUsesDataSpeed()
@@ -49,6 +51,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             AssertState("Investigate");
             Assert.That(enemyBody.linearVelocity.x, Is.LessThan(0f));
         }
+        /// <summary>이 테스트는 <c>FixedUpdate_ReachesLastKnownPositionWaitsThenReturnsToIdle</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator FixedUpdate_ReachesLastKnownPositionWaitsThenReturnsToIdle()
@@ -72,6 +75,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             AssertState("Idle");
             Assert.That(enemyBody.linearVelocity, Is.EqualTo(Vector2.zero));
         }
+        /// <summary>이 테스트는 <c>FixedUpdate_ReacquiresPlayerUsingPhysicalMovementScenarioAndResumesChase</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator FixedUpdate_ReacquiresPlayerUsingPhysicalMovementScenarioAndResumesChase()
@@ -88,6 +92,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             AssertState("Chase");
             Assert.That(enemyBody.linearVelocity.x, Is.LessThan(0f));
         }
+        /// <summary>이 테스트는 <c>FixedUpdate_MovesTowardLastKnownPositionWithoutPositionOverrides</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator FixedUpdate_MovesTowardLastKnownPositionWithoutPositionOverrides()
@@ -110,6 +115,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(enemyBody.linearVelocity.x, Is.GreaterThan(0f));
             AssertState("Investigate");
         }
+        /// <summary>이 테스트는 <c>FixedUpdate_ReacquiresPlayerDuringInvestigationAndResumesChase</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator FixedUpdate_ReacquiresPlayerDuringInvestigationAndResumesChase()
@@ -128,6 +134,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             AssertState("Chase");
             Assert.That(enemyBody.linearVelocity.x, Is.LessThan(0f));
         }
+        /// <summary>이 테스트는 <c>FixedUpdate_StopsAtLastKnownPositionAfterPhysicalMovement</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator FixedUpdate_StopsAtLastKnownPositionAfterPhysicalMovement()
@@ -155,6 +162,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
                 Is.LessThanOrEqualTo(InvestigationArrivalTolerance));
             Assert.That(enemyBody.linearVelocity, Is.EqualTo(Vector2.zero));
         }
+        /// <summary>이 테스트는 <c>FixedUpdate_TracksPlayerAfterReacquiringDuringInvestigation</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator FixedUpdate_TracksPlayerAfterReacquiringDuringInvestigation()
@@ -177,6 +185,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             AssertState("Chase");
             Assert.That(enemyBody.linearVelocity.x, Is.GreaterThan(0f));
         }
+        /// <summary>테스트에서 생성한 객체와 임시 상태를 정리합니다.</summary>
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -198,6 +207,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
 
             yield return null;
         }
+        /// <summary>테스트에서 사용할 테스트 객체 객체를 만들고 설정합니다.</summary>
 
         private void CreateScenario(
             Vector2 enemyPosition,
@@ -230,6 +240,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             chaseAI = enemyObject.AddComponent<EnemyChaseAI>();
             chaseAI.SetPlayerTarget(playerObject.transform);
         }
+        /// <summary>테스트 상태가 기대 조건과 일치하는지 확인합니다.</summary>
 
         private void AssertState(string expectedState)
         {
@@ -240,6 +251,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(stateField, Is.Not.Null);
             Assert.That(stateField.GetValue(chaseAI).ToString(), Is.EqualTo(expectedState));
         }
+        /// <summary>테스트 대상의 비공개 설정값을 Reflection으로 지정합니다.</summary>
 
         private static void SetField(object target, string fieldName, object value)
         {

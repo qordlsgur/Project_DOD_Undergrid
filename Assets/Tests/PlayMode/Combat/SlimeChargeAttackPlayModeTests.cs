@@ -7,6 +7,7 @@ using EntityId = Prohect_DOD_Undergird.DOD.Entity.EntityId;
 
 namespace Prohect_DOD_Undergird.Combat.Tests
 {
+    /// <summary>Slime 돌진 준비, 적중, 복귀와 Goblin 공격 독립성을 검증합니다.</summary>
     public class SlimeChargeAttackPlayModeTests
     {
         private GameObject bootstrapObject;
@@ -21,6 +22,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
         private SlimeChargeAttackAI chargeAttackAI;
         private GameObject goblinObject;
         private EnemyData goblinData;
+        /// <summary>각 테스트가 독립적으로 실행되도록 필요한 데이터와 객체를 준비합니다.</summary>
 
         [UnitySetUp]
         public IEnumerator SetUp()
@@ -39,6 +41,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             playerReceiver.Initialize(playerEntityId, combatBootstrap.CombatManager, 100);
             yield return null;
         }
+        /// <summary>이 테스트는 <c>Update_PlayerEntersAttackRange_StartsPreparation</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Update_PlayerEntersAttackRange_StartsPreparation()
@@ -51,6 +54,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(enemyBody.linearVelocity, Is.EqualTo(Vector2.zero));
             Assert.That(playerReceiver.CurrentHealth, Is.EqualTo(100));
         }
+        /// <summary>이 테스트는 <c>Update_PreparationCompletes_StartsCharge</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Update_PreparationCompletes_StartsCharge()
@@ -64,6 +68,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(enemyBody.linearVelocity.magnitude,
                 Is.EqualTo(enemyData.ChargeSpeed).Within(0.01f));
         }
+        /// <summary>이 테스트는 <c>Update_ChargeStarts_DirectionRemainsFixedWhenPlayerMoves</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Update_ChargeStarts_DirectionRemainsFixedWhenPlayerMoves()
@@ -79,6 +84,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(enemyBody.linearVelocity.x, Is.GreaterThan(0f));
             Assert.That(Mathf.Abs(enemyBody.linearVelocity.y), Is.LessThan(0.01f));
         }
+        /// <summary>이 테스트는 <c>FixedUpdate_ChaseAI_DoesNotOverrideChargeSpeed</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator FixedUpdate_ChaseAI_DoesNotOverrideChargeSpeed()
@@ -91,6 +97,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
                 Is.EqualTo(enemyData.ChargeSpeed).Within(0.01f));
             Assert.That(enemyBody.linearVelocity.magnitude, Is.GreaterThan(enemyData.MoveSpeed));
         }
+        /// <summary>이 테스트는 <c>OnCollisionEnter2D_ChargeHitsPlayerOnlyOnce</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator OnCollisionEnter2D_ChargeHitsPlayerOnlyOnce()
@@ -119,6 +126,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             yield return new WaitForSeconds(0.1f);
             Assert.That(playerReceiver.CurrentHealth, Is.EqualTo(100 - enemyData.AttackPower));
         }
+        /// <summary>이 테스트는 <c>Update_RepeatedCharges_ReturnToSavedPositionWithoutPassingThroughPlayer</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Update_RepeatedCharges_ReturnToSavedPositionWithoutPassingThroughPlayer()
@@ -148,6 +156,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
                 Assert.That(enemyBody.linearVelocity, Is.EqualTo(Vector2.zero));
             }
         }
+        /// <summary>이 테스트는 <c>Update_MissedChargeReturnsToPreparationPositionWithoutDamage</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Update_MissedChargeReturnsToPreparationPositionWithoutDamage()
@@ -162,6 +171,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(Vector2.Distance(enemyBody.position, Vector2.zero), Is.LessThanOrEqualTo(0.1f));
             Assert.That(playerReceiver.CurrentHealth, Is.EqualTo(100));
         }
+        /// <summary>이 테스트는 <c>Update_DeadPlayer_IsNotAttacked</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Update_DeadPlayer_IsNotAttacked()
@@ -176,6 +186,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(enemyBody.linearVelocity, Is.EqualTo(Vector2.zero));
             AssertState("Ready");
         }
+        /// <summary>이 테스트는 <c>Update_ChargeEnds_EnemyChaseAIResumesMovement</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Update_ChargeEnds_EnemyChaseAIResumesMovement()
@@ -202,6 +213,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(enemyBody.linearVelocity.magnitude,
                 Is.EqualTo(enemyData.MoveSpeed).Within(0.01f));
         }
+        /// <summary>이 테스트는 <c>FixedUpdate_ReturnMovementWaitsForPlayerToClearPathWithoutPushing</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator FixedUpdate_ReturnMovementWaitsForPlayerToClearPathWithoutPushing()
@@ -229,6 +241,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(enemyBody.linearVelocity.x, Is.LessThan(0f));
             Assert.That(Mathf.Abs(enemyBody.linearVelocity.y), Is.LessThan(0.01f));
         }
+        /// <summary>이 테스트는 <c>Update_ReturnAndOneSecondWaitCompleteBeforeNextCharge</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Update_ReturnAndOneSecondWaitCompleteBeforeNextCharge()
@@ -264,6 +277,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             yield return WaitForState("Charging");
             Assert.That(playerReceiver.CurrentHealth, Is.EqualTo(damagedHealth));
         }
+        /// <summary>이 테스트는 <c>EnemyAttackAI_GoblinStyleApproachAndRepeatedDamageRemainAvailable</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator EnemyAttackAI_GoblinStyleApproachAndRepeatedDamageRemainAvailable()
@@ -297,6 +311,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             yield return new WaitForSeconds(0.35f);
             Assert.That(playerReceiver.CurrentHealth, Is.EqualTo(100 - enemyData.AttackPower * 2));
         }
+        /// <summary>이 테스트는 <c>Update_SlimeAndGoblinAttackTogether_KeepDamageAndCooldownsIndependent</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Update_SlimeAndGoblinAttackTogether_KeepDamageAndCooldownsIndependent()
@@ -346,6 +361,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             yield return WaitForPlayerHealth(expectedAfterSlimeSecondHit, 220);
             Assert.That(GetStateName(), Is.EqualTo("Returning").Or.EqualTo("ReturnWait"));
         }
+        /// <summary>테스트에서 생성한 객체와 임시 상태를 정리합니다.</summary>
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -382,6 +398,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
 
             yield return null;
         }
+        /// <summary>테스트에서 사용할 테스트 객체 객체를 만들고 설정합니다.</summary>
 
         private void CreateSlime(Vector2 enemyPosition, Vector2 targetPosition)
         {
@@ -407,6 +424,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(initializer.Initialize(combatBootstrap), Is.True);
             enemyObject.SetActive(true);
         }
+        /// <summary>테스트에서 사용할 적 데이터 객체를 만들고 설정합니다.</summary>
 
         private void CreateEnemyData(
             string enemyName,
@@ -429,6 +447,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             SetField(enemyData, "chargeSpeed", 7.5f);
             SetField(enemyData, "chargeDuration", 0.35f);
         }
+        /// <summary>테스트에서 사용할 고블린 공격 적 객체를 만들고 설정합니다.</summary>
 
         private void CreateGoblinAttackEnemy(Vector2 position)
         {
@@ -451,6 +470,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(initializer.Initialize(combatBootstrap), Is.True);
             goblinObject.SetActive(true);
         }
+        /// <summary>플레이어 체력이 기대값에 도달할 때까지 프레임을 기다립니다.</summary>
 
         private IEnumerator WaitForPlayerHealth(int expectedHealth, int maximumFixedSteps = 200)
         {
@@ -466,11 +486,13 @@ namespace Prohect_DOD_Undergird.Combat.Tests
 
             Assert.That(playerReceiver.CurrentHealth, Is.EqualTo(expectedHealth));
         }
+        /// <summary>테스트 상태가 기대 조건과 일치하는지 확인합니다.</summary>
 
         private void AssertState(string expectedState)
         {
             Assert.That(GetStateName(), Is.EqualTo(expectedState));
         }
+        /// <summary>AI 상태가 기대값으로 전환될 때까지 제한 시간 안에서 기다립니다.</summary>
 
         private IEnumerator WaitForState(string expectedState, int maximumFixedSteps = 300)
         {
@@ -486,6 +508,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
 
             Assert.Fail($"{expectedState} 상태에 도달하지 못했습니다.");
         }
+        /// <summary>테스트에서 확인할 상태 값을 조회합니다.</summary>
 
         private string GetStateName()
         {
@@ -496,6 +519,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(stateField, Is.Not.Null);
             return stateField.GetValue(chargeAttackAI).ToString();
         }
+        /// <summary>테스트에서 확인할 복귀 위치 값을 조회합니다.</summary>
 
         private Vector2 GetReturnPosition()
         {
@@ -506,6 +530,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(positionField, Is.Not.Null);
             return (Vector2)positionField.GetValue(chargeAttackAI);
         }
+        /// <summary>테스트 대상의 비공개 설정값을 Reflection으로 지정합니다.</summary>
 
         private static void SetField(object target, string fieldName, object value)
         {

@@ -10,12 +10,14 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
     public class WorldGridTests
     {
         private WorldGrid grid;
+        /// <summary>각 테스트가 독립적으로 실행되도록 필요한 데이터와 객체를 준비합니다.</summary>
 
         [SetUp]
         public void SetUp()
         {
             grid = new WorldGrid(8, 6, 1f, 1f, -2f, -3f);
         }
+        /// <summary>이 테스트는 <c>PlaceFloor_StoresTypeAndMakesEmptyCellWalkable</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void PlaceFloor_StoresTypeAndMakesEmptyCellWalkable()
@@ -32,6 +34,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.IsTrue(grid.IsWalkable(coordinate));
             Assert.AreEqual(1, changeCount);
         }
+        /// <summary>이 테스트는 <c>PlaceWall_RequiresFloorAndBlocksMovement</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void PlaceWall_RequiresFloorAndBlocksMovement()
@@ -48,6 +51,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(1, grid.WallCount);
             Assert.IsFalse(grid.IsWalkable(coordinate));
         }
+        /// <summary>이 테스트는 <c>DamageWall_ReducesDurabilityThenRemovesWallAndPreservesFloor</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void DamageWall_ReducesDurabilityThenRemovesWallAndPreservesFloor()
@@ -84,6 +88,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(WorldGridLayer.Wall, lastChange.Layer);
             Assert.AreEqual(WorldGridChangeKind.Removed, lastChange.Kind);
         }
+        /// <summary>이 테스트는 <c>DamageWall_NonPositiveDamage_DoesNotChangeDurabilityOrRaiseEvent</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void DamageWall_NonPositiveDamage_DoesNotChangeDurabilityOrRaiseEvent()
@@ -107,6 +112,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(1, grid.WallCount);
             Assert.AreEqual(0, changeCount);
         }
+        /// <summary>이 테스트는 <c>CellChanged_ReportsCoordinateLayerAndKindForEachMutation</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void CellChanged_ReportsCoordinateLayerAndKindForEachMutation()
@@ -129,6 +135,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             AssertChange(changes[2], coordinate, WorldGridLayer.Wall, WorldGridChangeKind.Damaged);
             AssertChange(changes[3], coordinate, WorldGridLayer.Wall, WorldGridChangeKind.Removed);
         }
+        /// <summary>이 테스트는 <c>DestroyedWall_CanBeReplacedButOccupiedCellRejectsDuplicate</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void DestroyedWall_CanBeReplacedButOccupiedCellRejectsDuplicate()
@@ -144,6 +151,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(WallType.Soil, wall.Type);
             Assert.AreEqual(10, wall.CurrentDurability);
         }
+        /// <summary>이 테스트는 <c>InvalidCoordinatesAndDamage_DoNotMutateOrNotify</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void InvalidCoordinatesAndDamage_DoNotMutateOrNotify()
@@ -165,6 +173,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(0, grid.FloorCount);
             Assert.AreEqual(0, grid.WallCount);
         }
+        /// <summary>이 테스트는 <c>Floor_IsNotMineableAndDuplicatePlacementDoesNotChangeData</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void Floor_IsNotMineableAndDuplicatePlacementDoesNotChangeData()
@@ -180,6 +189,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(FloorType.Ground, floor.Type);
             Assert.AreEqual(0, changeCount);
         }
+        /// <summary>이 테스트는 <c>CoordinateConversion_UsesOriginCellSizeAndExclusiveMaximumBounds</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void CoordinateConversion_UsesOriginCellSizeAndExclusiveMaximumBounds()
@@ -197,6 +207,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.IsFalse(offsetGrid.TryWorldToCell(float.NaN, 5f, out _));
             Assert.IsFalse(offsetGrid.TryGetCellCenterWorldPosition(new WorldGridCoordinate(2, 0), out _, out _));
         }
+        /// <summary>이 테스트는 <c>WorldToCell_IncludesMinimumAndExcludesMaximumBounds</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void WorldToCell_IncludesMinimumAndExcludesMaximumBounds()
@@ -213,6 +224,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.IsFalse(offsetGrid.TryWorldToCell(125f, 0f, out _));
             Assert.IsFalse(offsetGrid.TryWorldToCell(0f, 100f, out _));
         }
+        /// <summary>이 테스트는 <c>CellCenterToWorldToCell_RoundTripsEveryCoordinate</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void CellCenterToWorldToCell_RoundTripsEveryCoordinate()
@@ -239,6 +251,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 extremeWorldX, extremeWorldY, out WorldGridCoordinate extremeRoundTrip));
             Assert.AreEqual(extremeCoordinate, extremeRoundTrip);
         }
+        /// <summary>이 테스트는 <c>Constructor_RejectsInvalidDimensionsAndCellSizes</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void Constructor_RejectsInvalidDimensionsAndCellSizes()
@@ -254,6 +267,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 new WorldGrid(1, 1, float.MaxValue, 1f, float.MaxValue, 0f));
             Assert.Throws<System.ArgumentOutOfRangeException>(() => new WorldGrid(int.MaxValue, 2, 1f, 1f));
         }
+        /// <summary>이 테스트는 <c>LargeTwoDimensionalWorld_PlacesQueriesAndDestroysAllCellsAccurately</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void LargeTwoDimensionalWorld_PlacesQueriesAndDestroysAllCellsAccurately()
@@ -326,6 +340,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
                 }
             }
         }
+        /// <summary>테스트 상태가 기대 조건과 일치하는지 확인합니다.</summary>
 
         private static void AssertChange(
             WorldGridChange change,
@@ -337,6 +352,7 @@ namespace Prohect_DOD_Undergird.DOD.World.Tests
             Assert.AreEqual(layer, change.Layer);
             Assert.AreEqual(kind, change.Kind);
         }
+        /// <summary>이 테스트는 <c>LargeWorld_CreateAndLookupWalls_PreservesEveryCell</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [TestCase(1000)]
         [TestCase(10000)]

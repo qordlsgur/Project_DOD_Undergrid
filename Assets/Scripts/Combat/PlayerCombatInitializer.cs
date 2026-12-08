@@ -24,11 +24,13 @@ namespace Prohect_DOD_Undergird.Combat
         /// 현재 플레이어에게 발급된 Entity 식별자입니다.
         /// </summary>
         public EntityId EntityId => entityId;
+        /// <summary>필요한 컴포넌트 참조를 가져오고 초기 상태를 준비합니다.</summary>
 
         private void Awake()
         {
             combatReceiver = GetComponent<CombatReceiver>();
         }
+        /// <summary>시작 시 필요한 초기 동작을 실행합니다.</summary>
 
         private void Start()
         {
@@ -63,6 +65,7 @@ namespace Prohect_DOD_Undergird.Combat
             combatReceiver.Initialize(entityId, combatBootstrap.CombatManager, maxHealth);
             return combatReceiver.EntityId == entityId && combatReceiver.MaxHealth == maxHealth;
         }
+        /// <summary>오브젝트 종료 전에 외부 이벤트 구독을 정리합니다.</summary>
 
         private void OnDestroy()
         {

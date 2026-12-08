@@ -10,7 +10,7 @@ namespace Prohect_DOD_Undergird.DOD.World
         /// <summary>좌우 방향의 셀 인덱스입니다.</summary>
         public int X { get; }
 
-        /// <summary>상하 방향의 셀 인덱스입니다.</summary>
+        /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
         public int Y { get; }
 
         /// <summary>
@@ -22,19 +22,19 @@ namespace Prohect_DOD_Undergird.DOD.World
             Y = y;
         }
 
-        /// <summary>두 좌표의 X와 Y가 모두 같은지 비교합니다.</summary>
+        /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
         public bool Equals(WorldGridCoordinate other)
         {
             return X == other.X && Y == other.Y;
         }
 
-        /// <summary>객체가 같은 월드 셀 좌표인지 비교합니다.</summary>
+        /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
         public override bool Equals(object obj)
         {
             return obj is WorldGridCoordinate other && Equals(other);
         }
 
-        /// <summary>좌표를 해시 기반 자료구조에서 사용할 정수 해시값으로 변환합니다.</summary>
+        /// <summary>값 비교에 일관된 해시 코드를 반환합니다.</summary>
         public override int GetHashCode()
         {
             unchecked

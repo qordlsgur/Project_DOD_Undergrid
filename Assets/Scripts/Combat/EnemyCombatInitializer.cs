@@ -28,21 +28,25 @@ namespace Prohect_DOD_Undergird.Combat
         /// 이 적 종류의 공통 설정 데이터를 반환합니다.
         /// </summary>
         public EnemyData Data => enemyData;
+        /// <summary>필요한 컴포넌트 참조를 가져오고 초기 상태를 준비합니다.</summary>
 
         private void Awake()
         {
             combatReceiver = GetComponent<CombatReceiver>();
         }
+        /// <summary>활성화 시 이벤트를 구독하고 최신 상태를 반영합니다.</summary>
 
         private void OnEnable()
         {
             SubscribeToDeath();
         }
+        /// <summary>비활성화 시 이벤트 구독을 해제해 불필요한 호출을 막습니다.</summary>
 
         private void OnDisable()
         {
             UnsubscribeFromDeath();
         }
+        /// <summary>오브젝트 종료 전에 외부 이벤트 구독을 정리합니다.</summary>
 
         private void OnDestroy()
         {
@@ -80,6 +84,7 @@ namespace Prohect_DOD_Undergird.Combat
             SubscribeToDeath();
             return true;
         }
+        /// <summary>사망 이벤트에 구독해 Entity 정리 처리를 연결합니다.</summary>
 
         private void SubscribeToDeath()
         {
@@ -96,6 +101,7 @@ namespace Prohect_DOD_Undergird.Combat
                 HandleDeath();
             }
         }
+        /// <summary>컴포넌트 비활성화 시 사망 이벤트 구독을 해제합니다.</summary>
 
         private void UnsubscribeFromDeath()
         {
@@ -107,6 +113,7 @@ namespace Prohect_DOD_Undergird.Combat
             combatReceiver.OnDied -= HandleDeath;
             isDeathSubscribed = false;
         }
+        /// <summary>사망 시 적 GameObject를 제거하고 Entity를 해제합니다.</summary>
 
         private void HandleDeath()
         {
@@ -118,6 +125,7 @@ namespace Prohect_DOD_Undergird.Combat
             isDeathHandled = true;
             Destroy(gameObject);
         }
+        /// <summary>사망 엔티티 런타임 상태를 정리합니다.</summary>
 
         private void ReleaseDeadEntity()
         {

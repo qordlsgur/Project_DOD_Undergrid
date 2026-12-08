@@ -58,7 +58,7 @@ namespace Prohect_DOD_Undergird.DOD.Entity
         /// <summary>
         /// 새 엔티티를 생성하고 고유한 EntityId를 반환합니다.
         /// 빈 슬롯이 없으면 배열을 2배로 확장합니다.
-        /// Generation은 Create()에서 변경하지 않으며 기존 슬롯의 세대를 유지합니다.
+        /// 세대 번호는 Create()에서 변경하지 않으며 기존 슬롯의 세대를 유지합니다.
         /// </summary>
         /// <returns>생성된 유효한 EntityId</returns>
         public EntityId Create()
@@ -76,7 +76,7 @@ namespace Prohect_DOD_Undergird.DOD.Entity
 
         /// <summary>
         /// 지정한 엔티티가 현재 유효하며 활성(Alive) 상태인지 확인합니다.
-        /// 인덱스 유효 범위, Generation 일치 여부, Alive 상태 여부를 모두 검증합니다.
+        /// 인덱스 유효 범위, 세대 번호 일치 여부, Alive 상태 여부를 모두 검증합니다.
         /// </summary>
         /// <param name="id">검사할 EntityId</param>
         /// <returns>모든 조건이 만족되면 true, 아니면 false</returns>
@@ -145,7 +145,7 @@ namespace Prohect_DOD_Undergird.DOD.Entity
 
         /// <summary>
         /// 사망(Dead) 상태의 엔티티 슬롯을 해제하고 FreeList에 반환합니다.
-        /// Generation 증가는 이 메서드 안에서만 수행됩니다.
+        /// 세대 번호 증가는 이 메서드 안에서만 수행됩니다.
         /// Dead 상태가 아니거나 잘못된 ID인 경우 예외 없이 false를 반환합니다.
         /// </summary>
         /// <param name="id">해제할 EntityId</param>

@@ -345,11 +345,13 @@ namespace Prohect_DOD_Undergird.DOD.World
             int index = GetIndex(coordinate);
             return floors[index].HasFloor && !walls[index].HasWall;
         }
+        /// <summary>유효한 셀 좌표를 연속 배열 인덱스로 변환합니다.</summary>
 
         private int GetIndex(WorldGridCoordinate coordinate)
         {
             return coordinate.Y * width + coordinate.X;
         }
+        /// <summary>실제 데이터가 바뀐 셀을 외부 표시 계층에 알립니다.</summary>
 
         private void NotifyCellChanged(
             WorldGridCoordinate coordinate,
@@ -358,16 +360,19 @@ namespace Prohect_DOD_Undergird.DOD.World
         {
             CellChanged?.Invoke(new WorldGridChange(coordinate, layer, kind));
         }
+        /// <summary>값이 유한하고 양수인지 검사합니다.</summary>
 
         private static bool IsFinitePositive(float value)
         {
             return IsFinite(value) && value > 0f;
         }
+        /// <summary>바닥 종류가 지원되는 값인지 검사합니다.</summary>
 
         private static bool IsSupportedFloorType(FloorType type)
         {
             return type == FloorType.Ground || type == FloorType.Soil || type == FloorType.Stone;
         }
+        /// <summary>값이 유한한지 검사합니다.</summary>
 
         private static bool IsFinite(float value)
         {

@@ -17,16 +17,19 @@ namespace Prohect_DOD_Undergird.Player
         private WeaponAttack weaponAttack;
         private WeaponView weaponView;
         private bool isSubscribed;
+        /// <summary>필요한 컴포넌트 참조를 가져오고 초기 상태를 준비합니다.</summary>
 
         private void Awake()
         {
             EnsureInitialized();
         }
+        /// <summary>활성화 시 이벤트를 구독하고 최신 상태를 반영합니다.</summary>
 
         private void OnEnable()
         {
             EnsureInitialized();
         }
+        /// <summary>비활성화 시 이벤트 구독을 해제해 불필요한 호출을 막습니다.</summary>
 
         private void OnDisable()
         {
@@ -70,11 +73,13 @@ namespace Prohect_DOD_Undergird.Player
                     break;
             }
         }
+        /// <summary>공격 요청 시 장착 무기와 최신 조준 방향으로 판정을 시작합니다.</summary>
 
         private void HandleAttackRequested(WeaponData weaponData)
         {
             ResolveAttack(weaponData);
         }
+        /// <summary>부채꼴 범위의 적을 찾아 한 번씩 피해를 적용합니다.</summary>
 
         private void ResolveArc(WeaponData weaponData, Vector2 origin, Vector2 aimDirection)
         {
@@ -96,6 +101,7 @@ namespace Prohect_DOD_Undergird.Player
                 ApplyDamageOnce(targetCollider, weaponData.AttackPower);
             }
         }
+        /// <summary>찌르기 사각 범위의 적을 찾아 한 번씩 피해를 적용합니다.</summary>
 
         private void ResolveThrust(WeaponData weaponData, Vector2 origin, Vector2 aimDirection)
         {
@@ -122,6 +128,7 @@ namespace Prohect_DOD_Undergird.Player
                 }
             }
         }
+        /// <summary>대상 방향과 거리가 부채꼴 공격 판정 안에 있는지 검사합니다.</summary>
 
         private bool IsInsideArc(
             Collider2D targetCollider,
@@ -141,6 +148,7 @@ namespace Prohect_DOD_Undergird.Player
 
             return Vector2.Angle(aimDirection, targetDirection) <= halfAngle;
         }
+        /// <summary>한 공격 안에서 같은 CombatReceiver에 피해가 중복 적용되지 않도록 처리합니다.</summary>
 
         private void ApplyDamageOnce(Collider2D targetCollider, int damage)
         {
@@ -153,6 +161,7 @@ namespace Prohect_DOD_Undergird.Player
 
             receiver.ReceiveDamage(damage);
         }
+        /// <summary>공격 조회를 Enemy Layer로 제한하는 ContactFilter2D를 만듭니다.</summary>
 
         private ContactFilter2D CreateEnemyContactFilter()
         {
@@ -161,6 +170,7 @@ namespace Prohect_DOD_Undergird.Player
             contactFilter.useTriggers = true;
             return contactFilter;
         }
+        /// <summary>확인 실행에 필요한 초기 상태와 참조를 준비합니다.</summary>
 
         private void EnsureInitialized()
         {

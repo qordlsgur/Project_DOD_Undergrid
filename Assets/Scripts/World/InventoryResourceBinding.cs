@@ -14,6 +14,7 @@ namespace Prohect_DOD_Undergird.World
 
         public WorldResourceType ResourceType => resourceType;
         public InventoryItemData ItemData => itemData;
+        /// <summary>자원 종류와 아이템 에셋을 연결하는 설정값입니다.</summary>
 
         public InventoryResourceBinding(WorldResourceType type, InventoryItemData data)
         {

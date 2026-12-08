@@ -7,12 +7,14 @@ using Prohect_DOD_Undergird.Combat;
 
 namespace Prohect_DOD_Undergird.Combat.Tests
 {
+    /// <summary>추적 중 충돌 거리와 공격 적용을 검증합니다.</summary>
     public class EnemyChaseCollisionPlayModeTests
     {
         private GameObject bootstrapObject;
         private GameObject playerObject;
         private GameObject enemyObject;
         private EnemyData enemyData;
+        /// <summary>이 테스트는 <c>Chase_StopsOutsideColliderContactAndAppliesConfiguredAttack</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Chase_StopsOutsideColliderContactAndAppliesConfiguredAttack()
@@ -75,6 +77,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(playerCollider.IsTouching(enemyCollider), Is.False);
             Assert.That(playerReceiver.CurrentHealth, Is.EqualTo(90));
         }
+        /// <summary>테스트에서 생성한 객체와 임시 상태를 정리합니다.</summary>
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -101,6 +104,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
 
             yield return null;
         }
+        /// <summary>테스트 대상의 비공개 설정값을 Reflection으로 지정합니다.</summary>
 
         private static void SetField(object target, string fieldName, object value)
         {

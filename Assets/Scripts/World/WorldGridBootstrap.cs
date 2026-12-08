@@ -10,6 +10,7 @@ namespace Prohect_DOD_Undergird.World
     [DisallowMultipleComponent]
     public sealed class WorldGridBootstrap : MonoBehaviour
     {
+        /// <summary>광물 종류별 생성 설정과 노이즈 규칙을 연결합니다.</summary>
         [Serializable]
         private struct OreGenerationEntry
         {
@@ -21,6 +22,7 @@ namespace Prohect_DOD_Undergird.World
             [Range(0f, 1f)] public float spawnThreshold;
             [Min(1)] public int maxDurability;
             [Min(1)] public int dropAmount;
+            /// <summary>Inspector 설정을 런타임용 광물 정의로 변환합니다.</summary>
 
             public WorldOreDefinition ToDefinition()
             {
@@ -105,10 +107,12 @@ namespace Prohect_DOD_Undergird.World
         public WorldGridWorld ChunkWorld { get; private set; }
         public WorldChunkGenerationPipeline ChunkGenerationPipeline { get; private set; }
         public bool IsChunkStreamingEnabled => useChunkStreaming;
+        public int WallMaxDurability => wallMaxDurability;
         public float WorldMinimumX => origin.x;
         public float WorldMinimumY => origin.y;
         public float WorldMaximumX => origin.x + width * cellWidth;
         public float WorldMaximumY => origin.y + height * cellHeight;
+        /// <summary>필요한 컴포넌트 참조를 가져오고 초기 상태를 준비합니다.</summary>
 
         private void Awake()
         {
@@ -206,6 +210,7 @@ namespace Prohect_DOD_Undergird.World
 
             return true;
         }
+        /// <summary>월드 실행에 필요한 초기 상태와 참조를 준비합니다.</summary>
 
         private bool InitializeStreamingWorld(WorldGridCoordinate localPlayerStart)
         {
@@ -272,6 +277,7 @@ namespace Prohect_DOD_Undergird.World
 
             return true;
         }
+        /// <summary>및 설정의 유효성을 확인합니다.</summary>
 
         private bool ValidateReferencesAndAlignment()
         {
@@ -304,6 +310,7 @@ namespace Prohect_DOD_Undergird.World
 
             return true;
         }
+        /// <summary>월드 범위의 각 셀에 초기 바닥 데이터를 배치합니다.</summary>
 
         private void PlaceInitialFloors()
         {
@@ -315,6 +322,7 @@ namespace Prohect_DOD_Undergird.World
                 }
             }
         }
+        /// <summary>월드 위치를 그리드 셀로 변환하고 유효 범위를 확인합니다.</summary>
 
         private bool GridDataCoordinateForWorldPosition(Vector3 worldPosition, out WorldGridCoordinate coordinate)
         {
@@ -329,6 +337,7 @@ namespace Prohect_DOD_Undergird.World
             coordinate = new WorldGridCoordinate((int)cellX, (int)cellY);
             return true;
         }
+        /// <summary>Seed 및 안전 영역 설정으로 절차적 벽 지형을 생성합니다.</summary>
 
         private void PlaceProceduralWalls(WorldGridCoordinate playerStart)
         {
@@ -359,6 +368,7 @@ namespace Prohect_DOD_Undergird.World
                 additionalSafeCenters,
                 oreDefinitions);
         }
+        /// <summary>지형 기준 청크 처리를 시도하고 성공 여부를 반환합니다.</summary>
 
         private bool TryGenerateTerrainByChunks(WorldGridCoordinate playerStart)
         {
@@ -455,6 +465,7 @@ namespace Prohect_DOD_Undergird.World
 
             return true;
         }
+        /// <summary>WorldGrid의 원점 위치를 Tilemap 셀 좌표로 변환해 반환합니다.</summary>
 
         private bool TryGetGridWorldCellOrigin(out WorldCellCoordinate worldCellOrigin)
         {
@@ -476,6 +487,7 @@ namespace Prohect_DOD_Undergird.World
             worldCellOrigin = new WorldCellCoordinate((int)roundedX, (int)roundedY);
             return true;
         }
+        /// <summary>Inspector에 지정한 추가 보호 위치를 유효한 셀 좌표로 변환합니다.</summary>
 
         private WorldCellCoordinate[] GetAdditionalSafeWorldCells()
         {
@@ -495,6 +507,7 @@ namespace Prohect_DOD_Undergird.World
 
             return safeCells;
         }
+        /// <summary>광물 구성을 생성하고 필요한 데이터를 준비합니다.</summary>
 
         private WorldOreDefinition[] BuildOreDefinitions()
         {

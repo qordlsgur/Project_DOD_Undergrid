@@ -18,12 +18,14 @@ namespace Prohect_DOD_Undergird.DOD.World
     {
         public int X { get; }
         public int Y { get; }
+        /// <summary>절대 셀 좌표를 청크 좌표로 변환합니다.</summary>
 
         public WorldChunkCoordinate(int x, int y)
         {
             X = x;
             Y = y;
         }
+        /// <summary>절대 셀 좌표를 청크 좌표로 변환합니다.</summary>
 
         public static WorldChunkCoordinate FromWorldCell(WorldCellCoordinate worldCell, int chunkSize)
         {
@@ -32,6 +34,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 FloorDivide(worldCell.X, chunkSize),
                 FloorDivide(worldCell.Y, chunkSize));
         }
+        /// <summary>절대 셀 좌표를 청크 내부 좌표로 변환합니다.</summary>
 
         public WorldGridCoordinate ToLocalCell(WorldCellCoordinate worldCell, int chunkSize)
         {
@@ -52,6 +55,7 @@ namespace Prohect_DOD_Undergird.DOD.World
 
             return new WorldGridCoordinate((int)localX, (int)localY);
         }
+        /// <summary>청크 좌표와 내부 좌표를 절대 셀 좌표로 변환합니다.</summary>
 
         public WorldCellCoordinate ToWorldCell(WorldGridCoordinate localCell, int chunkSize)
         {
@@ -71,16 +75,19 @@ namespace Prohect_DOD_Undergird.DOD.World
 
             return new WorldCellCoordinate((int)worldX, (int)worldY);
         }
+        /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
 
         public bool Equals(WorldChunkCoordinate other)
         {
             return X == other.X && Y == other.Y;
         }
+        /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
 
         public override bool Equals(object obj)
         {
             return obj is WorldChunkCoordinate other && Equals(other);
         }
+        /// <summary>값 비교에 일관된 해시 코드를 반환합니다.</summary>
 
         public override int GetHashCode()
         {
@@ -99,6 +106,7 @@ namespace Prohect_DOD_Undergird.DOD.World
         {
             return !left.Equals(right);
         }
+        /// <summary>음수 입력에서도 수학적 내림을 보장하는 정수 나눗셈을 합니다.</summary>
 
         private static int FloorDivide(int value, int divisor)
         {
@@ -106,6 +114,7 @@ namespace Prohect_DOD_Undergird.DOD.World
             int remainder = value % divisor;
             return remainder < 0 ? quotient - 1 : quotient;
         }
+        /// <summary>청크 크기 설정의 유효성을 확인합니다.</summary>
 
         private static void ValidateChunkSize(int chunkSize)
         {

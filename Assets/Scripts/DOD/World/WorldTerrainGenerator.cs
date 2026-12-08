@@ -167,6 +167,7 @@ namespace Prohect_DOD_Undergird.DOD.World
 
             return placedCount;
         }
+        /// <summary>배치 생성된 벽 처리를 시도하고 성공 여부를 반환합니다.</summary>
 
         private static bool TryPlaceGeneratedWall(
             WorldGrid grid,
@@ -611,6 +612,7 @@ namespace Prohect_DOD_Undergird.DOD.World
             FloodWalkableRegion(grid, GetIndex(start, grid.Width), visited, queue);
             return visited[targetIndex];
         }
+        /// <summary>이동 가능 영역 영역 연결 영역의 인접 항목을 반복 탐색합니다.</summary>
 
         private static int FloodWalkableRegion(
             WorldGrid grid,
@@ -644,6 +646,7 @@ namespace Prohect_DOD_Undergird.DOD.World
 
             return regionSize;
         }
+        /// <summary>방문 이동 가능 영역 연결 영역의 인접 항목을 반복 탐색합니다.</summary>
 
         private static void VisitWalkableNeighbor(
             WorldGrid grid,
@@ -666,6 +669,7 @@ namespace Prohect_DOD_Undergird.DOD.World
             visited[index] = true;
             queue.Enqueue(index);
         }
+        /// <summary>바닥 구성을 생성하고 필요한 데이터를 준비합니다.</summary>
 
         private static void BuildFloorPathTree(
             WorldGrid grid,
@@ -695,6 +699,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 VisitFloorNeighbor(grid, x, y + 1, index, visited, parent, queue);
             }
         }
+        /// <summary>방문 바닥 연결 영역의 인접 항목을 반복 탐색합니다.</summary>
 
         private static void VisitFloorNeighbor(
             WorldGrid grid,
@@ -720,6 +725,7 @@ namespace Prohect_DOD_Undergird.DOD.World
             parent[index] = parentIndex;
             queue.Enqueue(index);
         }
+        /// <summary>통로 셀 벽을 제거해 이동 통로를 엽니다.</summary>
 
         private static void CarveCorridorCell(WorldGrid grid, WorldGridCoordinate center, int corridorWidth)
         {
@@ -737,21 +743,25 @@ namespace Prohect_DOD_Undergird.DOD.World
                 }
             }
         }
+        /// <summary>배열 인덱스의 셀이 이동 가능한지 검사합니다.</summary>
 
         private static bool IsWalkableIndex(WorldGrid grid, int index)
         {
             return grid.IsWalkable(GetCoordinate(index, grid.Width));
         }
+        /// <summary>배열 인덱스의 셀에 바닥이 있는지 검사합니다.</summary>
 
         private static bool HasFloorIndex(WorldGrid grid, int index)
         {
             return grid.TryGetFloor(GetCoordinate(index, grid.Width), out _);
         }
+        /// <summary>유효한 셀 좌표를 연속 배열 인덱스로 변환합니다.</summary>
 
         private static int GetIndex(WorldGridCoordinate coordinate, int width)
         {
             return coordinate.Y * width + coordinate.X;
         }
+        /// <summary>BFS로 청크의 이동 가능 영역을 분류하고 주요 동굴 컴포넌트를 식별합니다.</summary>
 
         private static int FindMajorChunkComponents(
             WorldGrid grid,
@@ -795,6 +805,7 @@ namespace Prohect_DOD_Undergird.DOD.World
 
             return representativeCount;
         }
+        /// <summary>청크 이동 가능 영역 영역 연결 영역의 인접 항목을 반복 탐색합니다.</summary>
 
         private static int FloodChunkWalkableRegion(
             WorldGrid grid,
@@ -840,6 +851,7 @@ namespace Prohect_DOD_Undergird.DOD.World
 
             return tail;
         }
+        /// <summary>청크 이동 가능 영역 작업을 처리 대기열에 등록합니다.</summary>
 
         private static void EnqueueChunkWalkableNeighbor(
             WorldGrid grid,
@@ -872,6 +884,7 @@ namespace Prohect_DOD_Undergird.DOD.World
             visited[index] = true;
             queue[tail++] = index;
         }
+        /// <summary>청크 셀이 바닥을 유지하고 벽에 막히지 않았는지 검사합니다.</summary>
 
         private static bool IsChunkCellWalkable(
             WorldGrid grid,
@@ -892,6 +905,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                    TryMapToGrid(grid, gridWorldOrigin, worldX, worldY, out WorldGridCoordinate gridCell) &&
                    grid.IsWalkable(gridCell);
         }
+        /// <summary>필요한 청크 내부 벽만 굴착해 이동 가능 영역을 연결합니다.</summary>
 
         private static bool ConnectChunkCellToRegion(
             WorldGrid grid,
@@ -973,6 +987,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 targetIndex, connected, queue);
             return connected[targetIndex];
         }
+        /// <summary>청크 바닥 작업을 처리 대기열에 등록합니다.</summary>
 
         private static bool EnqueueChunkFloorNeighbor(
             WorldGrid grid,
@@ -1017,6 +1032,7 @@ namespace Prohect_DOD_Undergird.DOD.World
             queue[tail++] = index;
             return true;
         }
+        /// <summary>청크 통로 셀 벽을 제거해 이동 통로를 엽니다.</summary>
 
         private static void CarveChunkCorridorCell(
             WorldGrid grid,
@@ -1063,6 +1079,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 }
             }
         }
+        /// <summary>경계 벽을 제거해 이동 통로를 엽니다.</summary>
 
         private static void CarveBoundaryOpening(
             WorldGrid grid,
@@ -1084,6 +1101,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 }
             }
         }
+        /// <summary>입구 위치가 유효 월드 경계 안에 있는지 검사합니다.</summary>
 
         private static bool IsActiveEntranceWithinWorldBounds(
             WorldGrid grid,
@@ -1111,6 +1129,7 @@ namespace Prohect_DOD_Undergird.DOD.World
 
             return true;
         }
+        /// <summary>절대 셀 좌표를 청크 내부 배열 인덱스로 변환합니다.</summary>
 
         private static bool TryGetChunkLocalIndex(
             WorldCellCoordinate worldCell,
@@ -1140,6 +1159,7 @@ namespace Prohect_DOD_Undergird.DOD.World
             localIndex = (int)index;
             return true;
         }
+        /// <summary>청크의 셀 범위를 계산합니다.</summary>
 
         private static bool TryGetChunkBounds(
             WorldChunkCoordinate chunk,
@@ -1170,6 +1190,7 @@ namespace Prohect_DOD_Undergird.DOD.World
 
             return true;
         }
+        /// <summary>청크 범위와 WorldGrid 배열 범위의 교차 영역을 계산합니다.</summary>
 
         private static bool TryGetChunkGridIntersection(
             WorldGrid grid,
@@ -1201,11 +1222,13 @@ namespace Prohect_DOD_Undergird.DOD.World
             maximumYExclusive = Math.Min(Math.Min(chunkMaximumY, gridMaximumY), (long)int.MaxValue + 1L);
             return minimumX < maximumXExclusive && minimumY < maximumYExclusive;
         }
+        /// <summary>청크 요청이 유효한 월드 영역과 교차하는지 검사합니다.</summary>
 
         private static bool IsValidChunkRequest(WorldGrid grid, int chunkSize)
         {
             return grid != null && chunkSize > 0;
         }
+        /// <summary>월드 좌표가 그리드 내부 셀과 대응하는지 확인하고 좌표를 반환합니다.</summary>
 
         private static bool TryMapToGrid(
             WorldGrid grid,
@@ -1215,6 +1238,7 @@ namespace Prohect_DOD_Undergird.DOD.World
         {
             return TryMapToGrid(grid, gridWorldOrigin, worldCell.X, worldCell.Y, out gridCoordinate);
         }
+        /// <summary>월드 좌표가 그리드 내부 셀과 대응하는지 확인하고 좌표를 반환합니다.</summary>
 
         private static bool TryMapToGrid(
             WorldGrid grid,
@@ -1236,21 +1260,25 @@ namespace Prohect_DOD_Undergird.DOD.World
             gridCoordinate = new WorldGridCoordinate((int)x, (int)y);
             return true;
         }
+        /// <summary>배열 인덱스를 월드 셀 좌표로 변환합니다.</summary>
 
         private static WorldGridCoordinate GetCoordinate(int index, int width)
         {
             return new WorldGridCoordinate(index % width, index / width);
         }
+        /// <summary>배열 비우기 배열을 기본값으로 초기화합니다.</summary>
 
         private static void ArrayClear(bool[] values)
         {
             System.Array.Clear(values, 0, values.Length);
         }
+        /// <summary>배열 비우기 배열을 기본값으로 초기화합니다.</summary>
 
         private static void ArrayClear(int[] values)
         {
             System.Array.Clear(values, 0, values.Length);
         }
+        /// <summary>좌표가 플레이어 안전 반경 안에 있는지 검사합니다.</summary>
 
         private static bool IsProtected(
             WorldGridCoordinate coordinate,
@@ -1261,6 +1289,7 @@ namespace Prohect_DOD_Undergird.DOD.World
             long deltaY = (long)coordinate.Y - center.Y;
             return (double)deltaX * deltaX + (double)deltaY * deltaY <= radiusSquared;
         }
+        /// <summary>좌표가 플레이어 안전 반경 안에 있는지 검사합니다.</summary>
 
         private static bool IsProtected(
             WorldCellCoordinate coordinate,
@@ -1271,6 +1300,7 @@ namespace Prohect_DOD_Undergird.DOD.World
             long deltaY = (long)coordinate.Y - center.Y;
             return (double)deltaX * deltaX + (double)deltaY * deltaY <= radiusSquared;
         }
+        /// <summary>좌표가 추가 시작 위치의 안전 반경 안에 있는지 검사합니다.</summary>
 
         private static bool IsProtectedByAdditionalCenter(
             WorldGrid grid,
@@ -1293,6 +1323,7 @@ namespace Prohect_DOD_Undergird.DOD.World
 
             return false;
         }
+        /// <summary>좌표가 추가 시작 위치의 안전 반경 안에 있는지 검사합니다.</summary>
 
         private static bool IsProtectedByAdditionalCenter(
             WorldCellCoordinate coordinate,
@@ -1314,6 +1345,7 @@ namespace Prohect_DOD_Undergird.DOD.World
 
             return false;
         }
+        /// <summary>정수 격자 해시를 보간해 절대 좌표 기반 Value Noise를 샘플링합니다.</summary>
 
         private static float SampleValueNoise(int x, int y, int seed, int channel, float frequency)
         {
@@ -1334,6 +1366,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 blendX);
             return Lerp(bottom, top, blendY);
         }
+        /// <summary>Seed와 좌표 및 채널을 결합해 결정적 노이즈용 해시를 계산합니다.</summary>
 
         private static int Hash(int seed, int x, int y, int channel)
         {
@@ -1350,27 +1383,32 @@ namespace Prohect_DOD_Undergird.DOD.World
                 return (int)value;
             }
         }
+        /// <summary>해시 결과를 노이즈 임계값 비교용 실수로 변환합니다.</summary>
 
         private static float HashToValue(int hash)
         {
             return (hash & 0x00FFFFFF) / 16777215f;
         }
+        /// <summary>노이즈 좌표를 아래 정수 격자점으로 내림 변환합니다.</summary>
 
         private static int FloorToInt(float value)
         {
             int integer = (int)value;
             return value < integer ? integer - 1 : integer;
         }
+        /// <summary>노이즈 보간에 사용할 완만한 3차 곡선 값을 계산합니다.</summary>
 
         private static float SmoothStep(float value)
         {
             return value * value * (3f - 2f * value);
         }
+        /// <summary>두 값 사이의 선형 보간 결과를 계산합니다.</summary>
 
         private static float Lerp(float from, float to, float amount)
         {
             return from + (to - from) * amount;
         }
+        /// <summary>실수 값을 0과 1 사이로 제한합니다.</summary>
 
         private static float Clamp01(float value)
         {
@@ -1378,11 +1416,13 @@ namespace Prohect_DOD_Undergird.DOD.World
             if (value > 1f) return 1f;
             return value;
         }
+        /// <summary>값이 유한한지 검사합니다.</summary>
 
         private static bool IsFinite(float value)
         {
             return !float.IsNaN(value) && !float.IsInfinity(value);
         }
+        /// <summary>셀 좌표가 int 표현 범위 안에 있는지 검사합니다.</summary>
 
         private static bool IsValidCellCoordinate(long x, long y)
         {

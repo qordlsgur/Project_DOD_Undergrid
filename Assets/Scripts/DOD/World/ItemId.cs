@@ -8,20 +8,22 @@ namespace Prohect_DOD_Undergird.DOD.World
     /// </summary>
     public readonly struct ItemId : IEquatable<ItemId>
     {
-        /// <summary>에셋과 저장 데이터에서 유지할 명시적 정수 아이템 ID입니다.</summary>
+        /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
         public int Value { get; }
-        /// <summary>0보다 큰 ID가 지정되었으면 true입니다.</summary>
+        /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
         public bool IsValid => Value > 0;
 
-        /// <summary>정수 ID로 아이템 식별 값을 생성합니다. 0 이하 값은 유효하지 않습니다.</summary>
+        /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
         public ItemId(int value)
         {
             Value = value;
         }
 
-        /// <summary>두 아이템 ID의 정수 값이 같은지 비교합니다.</summary>
+        /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
         public bool Equals(ItemId other) => Value == other.Value;
+        /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
         public override bool Equals(object obj) => obj is ItemId other && Equals(other);
+        /// <summary>값 비교에 일관된 해시 코드를 반환합니다.</summary>
         public override int GetHashCode() => Value;
         public static bool operator ==(ItemId left, ItemId right) => left.Equals(right);
         public static bool operator !=(ItemId left, ItemId right) => !left.Equals(right);

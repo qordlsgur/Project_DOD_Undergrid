@@ -14,5 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   itemId: 1002
   displayName: Iron Ore
-  icon: {fileID: 21300000, guid: e31c79f83f123ea4db05a3870d0f1312, type: 3}
-  maxStack: 999
+  category: 0
+  icon: {fileID: 1274368026, guid: 39d75ba6244f4964bb8be35aa5278904, type: 3}
+  maxStackOverride: 0
+  equipmentSlot: 0

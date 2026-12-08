@@ -9,6 +9,7 @@ using EntityId = Prohect_DOD_Undergird.DOD.Entity.EntityId;
 
 namespace Prohect_DOD_Undergird.Player.Tests
 {
+    /// <summary>근접 공격 형태별 대상 판정과 중복 피해 방지를 검증합니다.</summary>
     public class MeleeAttackResolverTests
     {
         private const int TargetHealth = 100;
@@ -24,6 +25,7 @@ namespace Prohect_DOD_Undergird.Player.Tests
         private EntityManager entityManager;
         private CombatManager combatManager;
         private int enemyLayer;
+        /// <summary>각 테스트가 독립적으로 실행되도록 필요한 데이터와 객체를 준비합니다.</summary>
 
         [SetUp]
         public void SetUp()
@@ -43,7 +45,7 @@ namespace Prohect_DOD_Undergird.Player.Tests
             SetField(weaponData, "attackAngle", 90f);
             SetField(weaponData, "thrustRange", 2f);
             SetField(weaponData, "thrustWidth", 0.5f);
-            weaponManager.SetSlotWeapon(1, weaponData);
+            weaponManager.SetCurrentWeapon(weaponData);
 
             weaponAttack = playerObject.AddComponent<WeaponAttack>();
             weaponAttack.SetAttackInput(false);
@@ -59,6 +61,7 @@ namespace Prohect_DOD_Undergird.Player.Tests
             SetField(resolver, "enemyLayerMask", enemyLayerMask);
             resolver.ResolveAttack(null);
         }
+        /// <summary>테스트에서 생성한 객체와 임시 상태를 정리합니다.</summary>
 
         [TearDown]
         public void TearDown()
@@ -73,6 +76,7 @@ namespace Prohect_DOD_Undergird.Player.Tests
 
             targetObjects.Clear();
         }
+        /// <summary>이 테스트는 <c>AttackRequested_ArcDamagesMultipleTargetsOnlyInsideAngleAndRange</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void AttackRequested_ArcDamagesMultipleTargetsOnlyInsideAngleAndRange()
@@ -94,6 +98,27 @@ namespace Prohect_DOD_Undergird.Player.Tests
             Assert.That(outsideRange.CurrentHealth, Is.EqualTo(TargetHealth));
         }
 
+        /// <summary>빠른 Press와 Release가 같은 공격 간격 안에 중복 피해를 주지 않는지 확인합니다.</summary>
+        [Test]
+        public void RapidAttackPresses_ApplyDamageOnlyForCooldownApprovedRequest()
+        {
+            SetField(weaponData, "meleeAttackType", MeleeAttackType.Arc);
+            SetField(weaponData, "attackInterval", 0.5f);
+            SetAimDirection(Vector2.right);
+            CombatReceiver target = CreateTarget(new Vector2(1f, 0f));
+            Physics2D.SyncTransforms();
+
+            weaponAttack.SetAttackInput(true);
+            weaponAttack.SetAttackInput(false);
+            weaponAttack.SetAttackInput(true);
+            weaponAttack.SetAttackInput(false);
+            weaponAttack.SetAttackInput(true);
+
+            Assert.That(target.CurrentHealth, Is.EqualTo(TargetHealth - AttackDamage),
+                "쿨다운이 끝나기 전 연타는 이미 승인된 한 번의 공격만 피해를 적용해야 합니다.");
+        }
+        /// <summary>이 테스트는 <c>ResolveAttack_ThrustDamagesTargetsInsideRectangleOnly</c> 시나리오의 기대 동작을 검증합니다.</summary>
+
         [Test]
         public void ResolveAttack_ThrustDamagesTargetsInsideRectangleOnly()
         {
@@ -111,6 +136,7 @@ namespace Prohect_DOD_Undergird.Player.Tests
             Assert.That(outsideWidth.CurrentHealth, Is.EqualTo(TargetHealth));
             Assert.That(outsideRange.CurrentHealth, Is.EqualTo(TargetHealth));
         }
+        /// <summary>이 테스트는 <c>ResolveAttack_MultipleCollidersOnOneEnemy_DealsDamageOnce</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ResolveAttack_MultipleCollidersOnOneEnemy_DealsDamageOnce()
@@ -124,6 +150,7 @@ namespace Prohect_DOD_Undergird.Player.Tests
 
             Assert.That(target.CurrentHealth, Is.EqualTo(TargetHealth - AttackDamage));
         }
+        /// <summary>이 테스트는 <c>ResolveAttack_UninitializedReceiver_IsIgnored</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ResolveAttack_UninitializedReceiver_IsIgnored()
@@ -137,6 +164,7 @@ namespace Prohect_DOD_Undergird.Player.Tests
             Assert.That(uninitializedTarget.CurrentHealth, Is.Zero);
             Assert.That(uninitializedTarget.IsDead, Is.True);
         }
+        /// <summary>이 테스트는 <c>ResolveAttack_ColliderOutsideEnemyLayer_IsIgnored</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ResolveAttack_ColliderOutsideEnemyLayer_IsIgnored()
@@ -149,6 +177,7 @@ namespace Prohect_DOD_Undergird.Player.Tests
 
             Assert.That(nonEnemy.CurrentHealth, Is.EqualTo(TargetHealth));
         }
+        /// <summary>이 테스트는 <c>ResolveAttack_ExpandsResultList_WithoutDroppingTargets</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ResolveAttack_ExpandsResultList_WithoutDroppingTargets()
@@ -168,6 +197,7 @@ namespace Prohect_DOD_Undergird.Player.Tests
                 Assert.That(targets[i].CurrentHealth, Is.EqualTo(TargetHealth - AttackDamage));
             }
         }
+        /// <summary>이 테스트는 <c>ResolveAttack_NonMeleeWeapon_IsIgnored</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void ResolveAttack_NonMeleeWeapon_IsIgnored()
@@ -181,6 +211,7 @@ namespace Prohect_DOD_Undergird.Player.Tests
 
             Assert.That(target.CurrentHealth, Is.EqualTo(TargetHealth));
         }
+        /// <summary>이 테스트는 <c>AttackRequested_UsesWeaponViewAimDirection</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [Test]
         public void AttackRequested_UsesWeaponViewAimDirection()
@@ -196,6 +227,7 @@ namespace Prohect_DOD_Undergird.Player.Tests
             Assert.That(targetInAimDirection.CurrentHealth, Is.EqualTo(TargetHealth - AttackDamage));
             Assert.That(targetInPreviousDirection.CurrentHealth, Is.EqualTo(TargetHealth));
         }
+        /// <summary>테스트에서 사용할 테스트 객체 객체를 만들고 설정합니다.</summary>
 
         private CombatReceiver CreateTarget(
             Vector2 position,
@@ -226,6 +258,7 @@ namespace Prohect_DOD_Undergird.Player.Tests
 
             return receiver;
         }
+        /// <summary>테스트 대상에 필요한 설정값을 지정합니다.</summary>
 
         private void SetAimDirection(Vector2 direction)
         {

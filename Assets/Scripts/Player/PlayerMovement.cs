@@ -33,6 +33,7 @@ namespace Prohect_DOD_Undergird.Player
         private Vector2 pendingDashDirection;
 
         private Vector2 lastMoveDirection = Vector2.zero;
+        /// <summary>필요한 컴포넌트 참조를 가져오고 초기 상태를 준비합니다.</summary>
 
         private void Awake()
         {
@@ -40,6 +41,7 @@ namespace Prohect_DOD_Undergird.Player
             inputHandler = GetComponent<PlayerInputHandler>();
             playerCollider = GetComponent<Collider2D>();
         }
+        /// <summary>물리 갱신 주기에 맞춰 입력 방향과 속도를 Rigidbody2D에 적용합니다.</summary>
 
         private void FixedUpdate()
         {
@@ -106,6 +108,7 @@ namespace Prohect_DOD_Undergird.Player
 
             StartCoroutine(Dash(dashDirection));
         }
+        /// <summary>시작 대시 처리를 시도하고 성공 여부를 반환합니다.</summary>
 
         private bool TryStartPendingDash()
         {
@@ -133,6 +136,7 @@ namespace Prohect_DOD_Undergird.Player
             StartCoroutine(Dash(pendingDashDirection));
             return true;
         }
+        /// <summary>정지 에서 미준비 청크 경계 런타임 상태를 정리합니다.</summary>
 
         private void StopAtUnreadyChunkBoundary()
         {
@@ -142,6 +146,7 @@ namespace Prohect_DOD_Undergird.Player
                 rb.linearVelocity = Vector2.zero;
             }
         }
+        /// <summary>비활성화 시 이벤트 구독을 해제해 불필요한 호출을 막습니다.</summary>
 
         private void OnDisable()
         {

@@ -11,13 +11,17 @@ namespace Prohect_DOD_Undergird.DOD.World
         private static readonly InventoryItemDefinition[] DefaultItemDefinitions =
         {
             new InventoryItemDefinition(new ItemId(1001), 999),
-            new InventoryItemDefinition(new ItemId(1002), 999)
+            new InventoryItemDefinition(new ItemId(1002), 999),
+            new InventoryItemDefinition(new ItemId(1003), 999),
+            new InventoryItemDefinition(new ItemId(1004), 999)
         };
 
         private static readonly WorldResourceItemDefinition[] DefaultResourceMappings =
         {
             new WorldResourceItemDefinition(WorldResourceType.Copper, new ItemId(1001)),
-            new WorldResourceItemDefinition(WorldResourceType.Iron, new ItemId(1002))
+            new WorldResourceItemDefinition(WorldResourceType.Iron, new ItemId(1002)),
+            new WorldResourceItemDefinition(WorldResourceType.Dirt, new ItemId(1003)),
+            new WorldResourceItemDefinition(WorldResourceType.Stone, new ItemId(1004))
         };
 
         private readonly SlotInventory slots;
@@ -43,19 +47,19 @@ namespace Prohect_DOD_Undergird.DOD.World
             resourceMappings = (WorldResourceItemDefinition[])mappings.Clone();
         }
 
-        /// <summary>지정 자원에 대응하는 아이템이 가진 모든 슬롯 수량을 반환합니다.</summary>
+        /// <summary>요청한 자원의 전체 보유 수량을 반환합니다.</summary>
         public int GetAmount(WorldResourceType resourceType)
         {
             return TryGetItemId(resourceType, out ItemId itemId) ? slots.GetTotalCount(itemId) : 0;
         }
 
-        /// <summary>광물 파괴 보상을 전체 수량으로 담을 수 있는지 슬롯 변경 없이 확인합니다.</summary>
+        /// <summary>채굴 보상을 전체 수량으로 담을 수 있는지 슬롯 변경 없이 확인합니다.</summary>
         public bool CanAdd(WorldResourceType resourceType, int amount)
         {
             return TryGetItemId(resourceType, out ItemId itemId) && slots.CanAdd(itemId, amount);
         }
 
-        /// <summary>기존 월드 자원 종류를 매핑된 아이템 슬롯에 추가합니다.</summary>
+        /// <summary>용량을 확인한 뒤 아이템을 기존 스택과 빈 슬롯에 추가합니다.</summary>
         public bool TryAdd(WorldResourceType resourceType, int amount)
         {
             return TryGetItemId(resourceType, out ItemId itemId) && slots.TryAdd(itemId, amount);
@@ -78,6 +82,7 @@ namespace Prohect_DOD_Undergird.DOD.World
         {
             return TryGetItemId(resourceType, out ItemId itemId) && slots.CancelReservedAdd(itemId, amount);
         }
+        /// <summary>월드 자원 종류에 대응하는 인벤토리 아이템 ID를 조회합니다.</summary>
 
         private bool TryGetItemId(WorldResourceType resourceType, out ItemId itemId)
         {

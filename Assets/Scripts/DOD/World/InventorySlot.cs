@@ -12,6 +12,7 @@ namespace Prohect_DOD_Undergird.DOD.World
         public int Amount { get; }
         /// <summary>수량이 0이면 true입니다.</summary>
         public bool IsEmpty => Amount == 0;
+        /// <summary>아이템 ID와 수량을 한 슬롯 값으로 묶어 생성합니다.</summary>
 
         internal InventorySlot(ItemId itemId, int amount)
         {

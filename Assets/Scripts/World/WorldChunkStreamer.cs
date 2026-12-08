@@ -12,12 +12,14 @@ namespace Prohect_DOD_Undergird.World
     public sealed class WorldChunkStreamer : MonoBehaviour
     {
         private static readonly ProfilerMarker generationMarker = new ProfilerMarker("WorldChunk.GenerationAndRestore");
+        /// <summary>청크 좌표의 최소·최대 범위를 보관합니다.</summary>
         private readonly struct ChunkRange : IEquatable<ChunkRange>
         {
             public readonly int MinimumX;
             public readonly int MinimumY;
             public readonly int MaximumX;
             public readonly int MaximumY;
+            /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
 
             public ChunkRange(int minimumX, int minimumY, int maximumX, int maximumY)
             {
@@ -26,6 +28,7 @@ namespace Prohect_DOD_Undergird.World
                 MaximumX = maximumX;
                 MaximumY = maximumY;
             }
+            /// <summary>좌표와 청크 범위 값이 같은지 비교합니다.</summary>
 
             public bool Equals(ChunkRange other)
             {
@@ -33,12 +36,14 @@ namespace Prohect_DOD_Undergird.World
                        MaximumX == other.MaximumX && MaximumY == other.MaximumY;
             }
         }
+        /// <summary>청크 좌표와 처리 우선순위 정보를 요청 값으로 생성합니다.</summary>
 
         private readonly struct ChunkRequest
         {
             public readonly WorldChunkCoordinate Coordinate;
             public readonly int Priority;
             public readonly long DistanceSquared;
+            /// <summary>청크 좌표와 우선순위·거리 정보를 묶어 요청을 표현합니다.</summary>
 
             public ChunkRequest(WorldChunkCoordinate coordinate, int priority, long distanceSquared)
             {
@@ -87,8 +92,16 @@ namespace Prohect_DOD_Undergird.World
         private bool hasCoverage;
         private bool initialMovementUnlocked;
 
-        /// <summary>초기 화면과 플레이어 주변의 필수 청크가 모두 준비되면 true입니다.</summary>
+#if UNITY_EDITOR
+        // Editor 전용 시각화가 스트리머와 같은 저장소·대상을 읽도록 제공하는 조회자입니다.
+        internal WorldChunkStore DebugChunkStore => chunkStore;
+        internal Transform DebugPlayer => player;
+        internal Camera DebugCamera => targetCamera;
+#endif
+
+        /// <summary>필수 중심 청크와 가시 청크가 준비되어 이동 잠금이 풀렸는지 나타냅니다.</summary>
         public bool IsInitialRegionReady => initialMovementUnlocked;
+        /// <summary>스트리밍 참조와 초기 청크 범위를 검증하고 생성 요청을 시작합니다.</summary>
 
         private void Start()
         {
@@ -113,6 +126,7 @@ namespace Prohect_DOD_Undergird.World
 
             RefreshCoverage(true);
         }
+        /// <summary>현재 입력을 읽고 동작 상태를 갱신합니다.</summary>
 
         private void Update()
         {
@@ -248,6 +262,7 @@ namespace Prohect_DOD_Undergird.World
                 RebuildCoverage();
             }
         }
+        /// <summary>필요한 경우 플레이어·카메라 기준 청크 범위를 갱신합니다.</summary>
 
         private void RefreshCoverage(bool force)
         {
@@ -272,6 +287,7 @@ namespace Prohect_DOD_Undergird.World
             hasCoverage = true;
             RebuildCoverage();
         }
+        /// <summary>화면 표시 및 사전 생성에 필요한 청크 집합을 계산합니다.</summary>
 
         private void RebuildCoverage()
         {
@@ -336,6 +352,7 @@ namespace Prohect_DOD_Undergird.World
             BuildReleaseCandidates();
             SortGenerationRequests();
         }
+        /// <summary>표시 구성을 생성하고 필요한 데이터를 준비합니다.</summary>
 
         private void BuildDisplayRequests()
         {
@@ -346,6 +363,7 @@ namespace Prohect_DOD_Undergird.World
 
             displayRequests.Sort(CompareDisplayPriority);
         }
+        /// <summary>표시되는 카메라 청크 데이터를 기존 상태에 추가합니다.</summary>
 
         private void AddVisibleCameraChunks()
         {
@@ -365,6 +383,7 @@ namespace Prohect_DOD_Undergird.World
                 }
             }
         }
+        /// <summary>대기열 청크 작업을 처리 대기열에 등록합니다.</summary>
 
         private void QueueDesiredChunks()
         {
@@ -383,6 +402,7 @@ namespace Prohect_DOD_Undergird.World
                 }
             }
         }
+        /// <summary>해제 구성을 생성하고 필요한 데이터를 준비합니다.</summary>
 
         private void BuildReleaseCandidates()
         {
@@ -410,6 +430,7 @@ namespace Prohect_DOD_Undergird.World
                 }
             }
         }
+        /// <summary>정렬 생성 요청을 정해진 우선순위로 정렬합니다.</summary>
 
         private void SortGenerationRequests()
         {
@@ -431,6 +452,7 @@ namespace Prohect_DOD_Undergird.World
                 return xOrder != 0 ? xOrder : left.Coordinate.Y.CompareTo(right.Coordinate.Y);
             });
         }
+        /// <summary>생성 대기열에서 우선순위가 높은 청크를 제한 수만큼 생성합니다.</summary>
 
         private void ProcessGeneration()
         {
@@ -464,6 +486,7 @@ namespace Prohect_DOD_Undergird.World
                 generated++;
             }
         }
+        /// <summary>Ready 청크 중 필요한 청크의 Tilemap 표시를 제한 수만큼 처리합니다.</summary>
 
         private void ProcessDisplays()
         {
@@ -484,6 +507,7 @@ namespace Prohect_DOD_Undergird.World
                 }
             }
         }
+        /// <summary>비교 표시 우선순위 값의 동등성을 비교합니다.</summary>
 
         private int CompareDisplayPriority(WorldChunkCoordinate left, WorldChunkCoordinate right)
         {
@@ -497,6 +521,7 @@ namespace Prohect_DOD_Undergird.World
 
             return GetDistanceSquared(left).CompareTo(GetDistanceSquared(right));
         }
+        /// <summary>유지 범위를 벗어난 청크의 표시를 제거하고 데이터 해제를 처리합니다.</summary>
 
         private void ProcessReleases()
         {
@@ -534,6 +559,7 @@ namespace Prohect_DOD_Undergird.World
                 }
             }
         }
+        /// <summary>우선 청크 데이터와 표시가 준비되면 플레이어 이동 잠금을 해제합니다.</summary>
 
         private void UpdateInitialMovementGate()
         {
@@ -560,6 +586,7 @@ namespace Prohect_DOD_Undergird.World
 
             initialMovementUnlocked = true;
         }
+        /// <summary>청크가 생성 준비와 Tilemap 표시를 모두 완료했는지 검사합니다.</summary>
 
         private bool IsReadyAndDisplayed(WorldChunkCoordinate chunk)
         {
@@ -567,6 +594,7 @@ namespace Prohect_DOD_Undergird.World
                    chunkStore.TryGetPresentationState(chunk, out WorldChunkPresentationState state) &&
                    state == WorldChunkPresentationState.Displayed;
         }
+        /// <summary>수집 조건에 해당하는 데이터를 모읍니다.</summary>
 
         private bool CollectFootprintDemand(Vector2 center, Vector2 extents)
         {
@@ -576,6 +604,7 @@ namespace Prohect_DOD_Undergird.World
                    CollectPositionDemand(center.x + extents.x, center.y + extents.y) &
                    CollectPositionDemand(center.x, center.y);
         }
+        /// <summary>수집 위치 조건에 해당하는 데이터를 모읍니다.</summary>
 
         private bool CollectPositionDemand(float worldX, float worldY)
         {
@@ -593,6 +622,7 @@ namespace Prohect_DOD_Undergird.World
 
             return true;
         }
+        /// <summary>대시 구성을 생성하고 필요한 데이터를 준비합니다.</summary>
 
         private bool BuildDashPath(Vector2 start, Vector2 displacement)
         {
@@ -617,6 +647,7 @@ namespace Prohect_DOD_Undergird.World
 
             return insideWorld;
         }
+        /// <summary>대시 위치 데이터를 기존 상태에 추가합니다.</summary>
 
         private bool AddDashPosition(float worldX, float worldY)
         {
@@ -633,6 +664,7 @@ namespace Prohect_DOD_Undergird.World
 
             return true;
         }
+        /// <summary>대시 상태를 최신 데이터에 맞게 갱신합니다.</summary>
 
         private bool UpdateDashReservation()
         {
@@ -655,17 +687,40 @@ namespace Prohect_DOD_Undergird.World
 
             return true;
         }
+        /// <summary>카메라 화면 사각형과 겹치는 청크 범위를 계산합니다.</summary>
 
         private bool TryGetCameraChunkRange(out ChunkRange range)
         {
             range = default;
+            if (targetCamera == null || !targetCamera.isActiveAndEnabled || !targetCamera.orthographic)
+            {
+                return false;
+            }
+
+            float aspect = targetCamera.aspect;
+            float halfHeight = targetCamera.orthographicSize;
             float cameraDepth = Vector3.Dot(
                 player.position - targetCamera.transform.position,
                 targetCamera.transform.forward);
-            Vector3 bottomLeft = targetCamera.ViewportToWorldPoint(new Vector3(0f, 0f, cameraDepth));
-            Vector3 topLeft = targetCamera.ViewportToWorldPoint(new Vector3(0f, 1f, cameraDepth));
-            Vector3 bottomRight = targetCamera.ViewportToWorldPoint(new Vector3(1f, 0f, cameraDepth));
-            Vector3 topRight = targetCamera.ViewportToWorldPoint(new Vector3(1f, 1f, cameraDepth));
+
+            // 카메라 준비 전의 비정상 화면 크기나 클리핑 범위를 청크 좌표 계산에 사용하지 않습니다.
+            if (aspect <= 0f || float.IsNaN(aspect) || float.IsInfinity(aspect) ||
+                halfHeight <= 0f || float.IsNaN(halfHeight) || float.IsInfinity(halfHeight) ||
+                float.IsNaN(cameraDepth) || float.IsInfinity(cameraDepth) ||
+                cameraDepth < targetCamera.nearClipPlane || cameraDepth > targetCamera.farClipPlane)
+            {
+                return false;
+            }
+
+            // ViewportToWorldPoint 대신 직교 카메라의 화면 반경으로 네 모서리를 계산합니다.
+            // 화면 경계 좌표를 변환하면서 발생할 수 있는 frustum 경고를 피하고 화면 크기는 동일하게 반영합니다.
+            Vector3 center = targetCamera.transform.position + targetCamera.transform.forward * cameraDepth;
+            Vector3 horizontalOffset = targetCamera.transform.right * (halfHeight * aspect);
+            Vector3 verticalOffset = targetCamera.transform.up * halfHeight;
+            Vector3 bottomLeft = center - horizontalOffset - verticalOffset;
+            Vector3 topLeft = center - horizontalOffset + verticalOffset;
+            Vector3 bottomRight = center + horizontalOffset - verticalOffset;
+            Vector3 topRight = center + horizontalOffset + verticalOffset;
             float minimumX = Mathf.Min(Mathf.Min(bottomLeft.x, topLeft.x), Mathf.Min(bottomRight.x, topRight.x));
             float maximumX = Mathf.Max(Mathf.Max(bottomLeft.x, topLeft.x), Mathf.Max(bottomRight.x, topRight.x));
             float minimumY = Mathf.Min(Mathf.Min(bottomLeft.y, topLeft.y), Mathf.Min(bottomRight.y, topRight.y));
@@ -673,6 +728,7 @@ namespace Prohect_DOD_Undergird.World
 
             return TryWorldRectToChunkRange(minimumX, minimumY, maximumX, maximumY, out range);
         }
+        /// <summary>월드 사각형을 청크 좌표 범위로 변환하고 교차 여부를 반환합니다.</summary>
 
         private bool TryWorldRectToChunkRange(
             float minimumX,
@@ -715,6 +771,7 @@ namespace Prohect_DOD_Undergird.World
             range = new ChunkRange(minimumChunk.X, minimumChunk.Y, maximumChunk.X, maximumChunk.Y);
             return true;
         }
+        /// <summary>청크가 우선 표시 영역인지와 플레이어 거리를 기준으로 우선순위를 계산합니다.</summary>
 
         private int GetRequestPriority(WorldChunkCoordinate chunk)
         {
@@ -725,6 +782,7 @@ namespace Prohect_DOD_Undergird.World
 
             return visibleChunks.Contains(chunk) ? 1 : 2;
         }
+        /// <summary>청크 요청 위치와 기준점 사이의 제곱 거리를 반환합니다.</summary>
 
         private long GetDistanceSquared(WorldChunkCoordinate chunk)
         {

@@ -6,6 +6,7 @@ namespace Prohect_DOD_Undergird.Player
     /// 무기별로 생성하는 ScriptableObject 기반의 기본 데이터입니다.
     /// </summary>
     // CreateAssetMenu를 통해 Project 창의 생성 메뉴에서 무기별 에셋을 만들 수 있습니다.
+    /// <summary>무기의 표시 데이터와 공격 설정을 보관하는 ScriptableObject입니다.</summary>
     [CreateAssetMenu(fileName = "WeaponData", menuName = "Game/Weapons/Weapon Data")]
     public class WeaponData : ScriptableObject
     {

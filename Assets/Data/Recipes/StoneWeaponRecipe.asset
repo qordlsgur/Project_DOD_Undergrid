@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c1a7e5d84c5f4a8bb2970f3e6048d201, type: 3}
+  m_Name: StoneWeaponRecipe
+  m_EditorClassIdentifier: 
+  resultItem: {fileID: 11400000, guid: c2a7e5d84c5f4a8bb2970f3e6048d202, type: 2}
+  resultAmount: 1
+  description: 돌 10개를 다듬어 기본 전투에 사용할 수 있는 돌 무기를 제작합니다.
+  stationType: 0
+  ingredients:
+  - itemData: {fileID: 11400000, guid: b0040000000000000000000000000004, type: 2}
+    amount: 10

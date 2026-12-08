@@ -7,12 +7,14 @@ using Prohect_DOD_Undergird.Combat;
 
 namespace Prohect_DOD_Undergird.Combat.Tests
 {
+    /// <summary>일반 적 공격 범위와 반복 피해를 검증합니다.</summary>
     public class EnemyAttackAIPlayModeTests
     {
         private GameObject bootstrapObject;
         private GameObject playerObject;
         private GameObject enemyObject;
         private EnemyData enemyData;
+        /// <summary>이 테스트는 <c>Update_AttacksInRangeOnIntervalAndStopsOutsideRangeOrAfterDeath</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Update_AttacksInRangeOnIntervalAndStopsOutsideRangeOrAfterDeath()
@@ -61,6 +63,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             yield return new WaitForSeconds(0.12f);
             Assert.That(playerReceiver.CurrentHealth, Is.EqualTo(0));
         }
+        /// <summary>테스트에서 생성한 객체와 임시 상태를 정리합니다.</summary>
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -87,6 +90,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
 
             yield return null;
         }
+        /// <summary>테스트 대상의 비공개 설정값을 Reflection으로 지정합니다.</summary>
 
         private static void SetField(object target, string fieldName, object value)
         {

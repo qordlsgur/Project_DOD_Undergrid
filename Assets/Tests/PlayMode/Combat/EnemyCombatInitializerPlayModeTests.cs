@@ -8,11 +8,13 @@ using Prohect_DOD_Undergird.Combat;
 
 namespace Prohect_DOD_Undergird.Combat.Tests
 {
+    /// <summary>적 전투 초기화와 사망 시 Entity 해제를 검증합니다.</summary>
     public class EnemyCombatInitializerPlayModeTests
     {
         private GameObject bootstrapObject;
         private GameObject enemyObject;
         private EnemyData enemyData;
+        /// <summary>이 테스트는 <c>Initialize_RegistersEntityAndDeathRemovesObjectAndReleasesEntity</c> 시나리오의 기대 동작을 검증합니다.</summary>
 
         [UnityTest]
         public IEnumerator Initialize_RegistersEntityAndDeathRemovesObjectAndReleasesEntity()
@@ -63,6 +65,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
             Assert.That(enemyObject == null, Is.True);
             Assert.That(bootstrap.EntityManager.GetState(deadEntityId), Is.EqualTo(EntityState.Released));
         }
+        /// <summary>테스트에서 생성한 객체와 임시 상태를 정리합니다.</summary>
 
         [UnityTearDown]
         public IEnumerator TearDown()
@@ -84,6 +87,7 @@ namespace Prohect_DOD_Undergird.Combat.Tests
 
             yield return null;
         }
+        /// <summary>테스트 대상의 비공개 설정값을 Reflection으로 지정합니다.</summary>
 
         private static void SetField(object target, string fieldName, object value)
         {

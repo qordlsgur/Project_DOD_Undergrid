@@ -9,6 +9,7 @@ namespace Prohect_DOD_Undergird.Combat
     [RequireComponent(typeof(EnemyCombatInitializer))]
     public class EnemyChaseAI : MonoBehaviour
     {
+        /// <summary>적 AI의 대기, 추적, 조사 상태를 구분합니다.</summary>
         private enum ChaseState
         {
             Idle,
@@ -26,7 +27,9 @@ namespace Prohect_DOD_Undergird.Combat
         private Collider2D playerCollider;
         private ContactFilter2D returnContactFilter;
         private readonly RaycastHit2D[] returnCastResults = new RaycastHit2D[8];
+        // 대기·추적·조사 이동을 구분하는 현재 AI 상태입니다.
         private ChaseState currentState;
+        // 감지 범위를 벗어난 뒤 조사할 마지막 플레이어 위치입니다.
         private Vector2 lastKnownPlayerPosition;
         private float investigationElapsedTime;
         private bool hasReachedLastKnownPosition;
@@ -41,6 +44,7 @@ namespace Prohect_DOD_Undergird.Combat
         /// 복귀 이동이 물리 도착 판정에 도달했는지 반환합니다.
         /// </summary>
         public bool HasReachedReturnPosition => hasReachedReturnPosition;
+        /// <summary>필요한 컴포넌트 참조를 가져오고 초기 상태를 준비합니다.</summary>
 
         private void Awake()
         {
@@ -123,6 +127,7 @@ namespace Prohect_DOD_Undergird.Combat
                 rb.linearVelocity = Vector2.zero;
             }
         }
+        /// <summary>물리 갱신 주기에 맞춰 입력 방향과 속도를 Rigidbody2D에 적용합니다.</summary>
 
         private void FixedUpdate()
         {
@@ -169,6 +174,7 @@ namespace Prohect_DOD_Undergird.Combat
                     break;
             }
         }
+        /// <summary>대기 상태를 최신 데이터에 맞게 갱신합니다.</summary>
 
         private void UpdateIdle(Vector2 playerPosition, float distanceSquared)
         {
@@ -183,6 +189,7 @@ namespace Prohect_DOD_Undergird.Combat
             currentState = ChaseState.Chase;
             MoveTowardPlayer(playerPosition, distanceSquared);
         }
+        /// <summary>추적 상태를 최신 데이터에 맞게 갱신합니다.</summary>
 
         private void UpdateChase(Vector2 playerPosition, float distanceSquared)
         {
@@ -200,6 +207,7 @@ namespace Prohect_DOD_Undergird.Combat
             lastKnownPlayerPosition = playerPosition;
             MoveTowardPlayer(playerPosition, distanceSquared);
         }
+        /// <summary>조사 상태를 최신 데이터에 맞게 갱신합니다.</summary>
 
         private void UpdateInvestigation(Vector2 playerPosition, float distanceSquared)
         {
@@ -222,6 +230,7 @@ namespace Prohect_DOD_Undergird.Combat
 
             MoveTowardLastKnownPosition();
         }
+        /// <summary>공격 정지 거리를 지키며 플레이어를 향해 이동합니다.</summary>
 
         private void MoveTowardPlayer(Vector2 playerPosition, float distanceSquared)
         {
@@ -235,6 +244,7 @@ namespace Prohect_DOD_Undergird.Combat
             Vector2 direction = playerPosition - rb.position;
             rb.linearVelocity = direction.normalized * enemyData.MoveSpeed;
         }
+        /// <summary>마지막 발견 위치로 이동하고 도착 시 조사 상태를 종료합니다.</summary>
 
         private void MoveTowardLastKnownPosition()
         {
@@ -253,6 +263,7 @@ namespace Prohect_DOD_Undergird.Combat
             float moveSpeed = Mathf.Min(enemyData.MoveSpeed, stepLimitedSpeed);
             rb.linearVelocity = direction / distance * moveSpeed;
         }
+        /// <summary>복귀 이동 상태를 최신 데이터에 맞게 갱신합니다.</summary>
 
         private void UpdateReturnMovement()
         {
@@ -289,6 +300,7 @@ namespace Prohect_DOD_Undergird.Combat
             float moveSpeed = Mathf.Min(enemyData.MoveSpeed, stepLimitedSpeed);
             rb.linearVelocity = direction * moveSpeed;
         }
+        /// <summary>복귀 경로가 플레이어 충돌체에 막혀 있는지 검사합니다.</summary>
 
         private bool IsPlayerBlockingReturnPath(Vector2 direction, float distance)
         {
@@ -318,6 +330,7 @@ namespace Prohect_DOD_Undergird.Combat
 
             return false;
         }
+        /// <summary>조사 대기 상태를 최신 데이터에 맞게 갱신합니다.</summary>
 
         private void UpdateInvestigationWait()
         {
@@ -332,6 +345,7 @@ namespace Prohect_DOD_Undergird.Combat
             investigationElapsedTime = 0f;
             hasReachedLastKnownPosition = false;
         }
+        /// <summary>이동과 타이머를 정리하고 추적 AI를 대기 상태로 돌립니다.</summary>
 
         private void ResetToIdle()
         {
@@ -340,6 +354,7 @@ namespace Prohect_DOD_Undergird.Combat
             investigationElapsedTime = 0f;
             hasReachedLastKnownPosition = false;
         }
+        /// <summary>정지 이동 런타임 상태를 정리합니다.</summary>
 
         private void StopMovement()
         {

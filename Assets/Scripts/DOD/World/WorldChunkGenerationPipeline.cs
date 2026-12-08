@@ -2,7 +2,7 @@ using System;
 
 namespace Prohect_DOD_Undergird.DOD.World
 {
-    /// <summary>청크별 결정적 지형과 광맥 생성에 필요한 불변 설정입니다.</summary>
+    /// <summary>월드 범위와 청크 지형 생성 설정을 초기화합니다.</summary>
     public sealed class WorldChunkGenerationSettings
     {
         private readonly WorldCellCoordinate[] additionalSafeCenters;
@@ -21,6 +21,7 @@ namespace Prohect_DOD_Undergird.DOD.World
         public float SafeRadius { get; }
         internal WorldCellCoordinate[] AdditionalSafeCenters => additionalSafeCenters;
         internal WorldOreDefinition[] OreDefinitions => oreDefinitions;
+        /// <summary>월드 범위와 Seed 기반 청크 지형 설정을 생성합니다.</summary>
 
         public WorldChunkGenerationSettings(
             int seed,
@@ -77,6 +78,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 : (WorldOreDefinition[])oreDefinitions.Clone();
             ValidateOreDefinitions(this.oreDefinitions);
         }
+        /// <summary>광물 설정의 유효성을 확인합니다.</summary>
 
         private static void ValidateOreDefinitions(WorldOreDefinition[] definitions)
         {
@@ -97,11 +99,13 @@ namespace Prohect_DOD_Undergird.DOD.World
                 }
             }
         }
+        /// <summary>값이 유한하고 양수인지 검사합니다.</summary>
 
         private static bool IsFinitePositive(float value)
         {
             return IsFinite(value) && value > 0f;
         }
+        /// <summary>값이 유한한지 검사합니다.</summary>
 
         private static bool IsFinite(float value)
         {
@@ -117,6 +121,7 @@ namespace Prohect_DOD_Undergird.DOD.World
     {
         private readonly WorldChunkStore chunkStore;
         private readonly WorldChunkGenerationSettings settings;
+        /// <summary>청크 생성 설정을 검증하고 지형 생성 단계를 실행할 객체를 구성합니다.</summary>
 
         public WorldChunkGenerationPipeline(
             WorldChunkStore chunkStore,
@@ -174,6 +179,7 @@ namespace Prohect_DOD_Undergird.DOD.World
                 throw;
             }
         }
+        /// <summary>지정된 청크 영역의 바닥 데이터를 배치합니다.</summary>
 
         private bool PlaceGroundFloor(WorldGrid grid)
         {
@@ -190,6 +196,7 @@ namespace Prohect_DOD_Undergird.DOD.World
 
             return true;
         }
+        /// <summary>Seed 기반 벽을 배치하고 동굴 및 청크 연결 규칙을 적용합니다.</summary>
 
         private bool GenerateWallsAndCaves(
             WorldGrid grid,

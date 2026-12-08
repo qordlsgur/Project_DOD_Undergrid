@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using Prohect_DOD_Undergird.DOD.World;
 using UnityEngine;
 using Unity.Profiling;
@@ -12,6 +14,15 @@ namespace Prohect_DOD_Undergird.World
     [DisallowMultipleComponent]
     public sealed class WorldGridTilemapView : MonoBehaviour
     {
+        /// <summary>벽 종류별 기본·균열 Sprite와 충돌 설정 원본 Tile을 연결합니다.</summary>
+        [Serializable]
+        public sealed class WallTileSpriteSet
+        {
+            public WallType wallType;
+            public TileBase tileTemplate;
+            public Sprite[] damageStageSprites = new Sprite[4];
+        }
+
         private static readonly ProfilerMarker chunkTilemapWriteMarker = new ProfilerMarker("WorldChunk.TilemapWrite");
         private static readonly ProfilerMarker chunkTilemapClearMarker = new ProfilerMarker("WorldChunk.TilemapClear");
         private static readonly ProfilerMarker wallColliderRefreshMarker = new ProfilerMarker("WorldChunk.ColliderRefresh");
@@ -32,13 +43,19 @@ namespace Prohect_DOD_Undergird.World
         [Tooltip("선택적으로 광물 Tile을 지정할 수 있습니다. Sprite와 Collider 설정을 복제하고 광물 색상을 적용합니다.")]
         [SerializeField] private TileBase copperOreWallTile;
         [SerializeField] private TileBase ironOreWallTile;
+        [Tooltip("배열 순서는 정상, 균열 1, 균열 2, 균열 3입니다. 새 벽 종류는 목록에 세트를 추가하면 됩니다.")]
+        [SerializeField] private WallTileSpriteSet[] wallTileSpriteSets;
 
         private TileBase generatedCopperOreWallTile;
         private TileBase generatedIronOreWallTile;
+        private readonly Dictionary<WallType, TileBase[]> generatedWallTileVariants =
+            new Dictionary<WallType, TileBase[]>();
 
         private WorldGrid gridData;
         private WorldChunkStore chunkStore;
+        // 비활성 중 누락된 셀 변경을 재활성화 시 전체 반영해야 하는지 나타냅니다.
         private bool needsFullSynchronization;
+        // 청크 이벤트를 받지 못한 동안 표시 상태를 다시 반영해야 하는지 나타냅니다.
         private bool needsChunkSynchronization;
 
         private static readonly Color32 CopperOreColor = new Color32(0xE8, 0x75, 0x32, 0xFF);
@@ -197,6 +214,7 @@ namespace Prohect_DOD_Undergird.World
                 return false;
             }
         }
+        /// <summary>이후 실패 상태를 저장된 값으로 복원합니다.</summary>
 
         private void RestoreAfterFailedInitialization(
             WorldGrid previousGrid,
@@ -232,6 +250,7 @@ namespace Prohect_DOD_Undergird.World
                     this);
             }
         }
+        /// <summary>비우기 이후 런타임 상태를 정리합니다.</summary>
 
         private void ClearTilemapsAfterFailure(System.Exception exception)
         {
@@ -250,6 +269,7 @@ namespace Prohect_DOD_Undergird.World
 
             Debug.LogError($"WorldGrid Tilemap 초기화에 실패해 표시를 비웠습니다: {exception.Message}", this);
         }
+        /// <summary>활성화 시 이벤트를 구독하고 최신 상태를 반영합니다.</summary>
 
         private void OnEnable()
         {
@@ -277,6 +297,7 @@ namespace Prohect_DOD_Undergird.World
 
             Subscribe();
         }
+        /// <summary>비활성화 시 이벤트 구독을 해제해 불필요한 호출을 막습니다.</summary>
 
         private void OnDisable()
         {
@@ -285,12 +306,23 @@ namespace Prohect_DOD_Undergird.World
             needsFullSynchronization = gridData != null;
             needsChunkSynchronization = chunkStore != null;
         }
+        /// <summary>오브젝트 종료 전에 외부 이벤트 구독을 정리합니다.</summary>
 
         private void OnDestroy()
         {
             DestroyGeneratedTile(ref generatedCopperOreWallTile);
             DestroyGeneratedTile(ref generatedIronOreWallTile);
+            foreach (TileBase[] variants in generatedWallTileVariants.Values)
+            {
+                for (int i = 0; i < variants.Length; i++)
+                {
+                    DestroyGeneratedTile(ref variants[i]);
+                }
+            }
+
+            generatedWallTileVariants.Clear();
         }
+        /// <summary> 설정의 유효성을 확인합니다.</summary>
 
         private bool ValidateTilemaps()
         {
@@ -330,6 +362,7 @@ namespace Prohect_DOD_Undergird.World
 
             return true;
         }
+        /// <summary>표시된 청크의 타일을 현재 데이터와 맞춥니다.</summary>
 
         private bool SynchronizeDisplayedChunks()
         {
@@ -371,6 +404,7 @@ namespace Prohect_DOD_Undergird.World
             ProcessWallColliderChanges();
             return true;
         }
+        /// <summary>청크의 월드 셀 범위를 Tilemap 타일 경계로 변환합니다.</summary>
 
         private bool TryGetChunkTileBounds(WorldGrid source, out BoundsInt tileBounds)
         {
@@ -406,6 +440,7 @@ namespace Prohect_DOD_Undergird.World
             tileBounds = new BoundsInt(tileOrigin.x, tileOrigin.y, tileOrigin.z, source.Width, source.Height, 1);
             return true;
         }
+        /// <summary>청크 데이터를 절대 셀 좌표의 바닥·벽 타일로 표시합니다.</summary>
 
         private void RenderChunk(WorldGrid source, BoundsInt tileBounds)
         {
@@ -418,6 +453,7 @@ namespace Prohect_DOD_Undergird.World
                 wallTilemap.SetTilesBlock(tileBounds, wallBlock);
             }
         }
+        /// <summary>비우기 청크 타일 런타임 상태를 정리합니다.</summary>
 
         private void ClearChunkTiles(WorldGrid source, BoundsInt tileBounds)
         {
@@ -428,6 +464,7 @@ namespace Prohect_DOD_Undergird.World
                 wallTilemap.SetTilesBlock(tileBounds, emptyBlock);
             }
         }
+        /// <summary>청크 이후 실패 표시 상태를 저장된 값으로 복원합니다.</summary>
 
         private void RestoreChunkAfterFailedDisplay(
             WorldChunkCoordinate chunk,
@@ -451,6 +488,7 @@ namespace Prohect_DOD_Undergird.World
 
             TryProcessColliderAfterRollback(renderException);
         }
+        /// <summary>청크 이후 실패 상태를 저장된 값으로 복원합니다.</summary>
 
         private void RestoreChunkAfterFailedRemoval(
             WorldChunkCoordinate chunk,
@@ -484,6 +522,7 @@ namespace Prohect_DOD_Undergird.World
             chunkStore?.TrySetDisplayed(chunk, true);
             TryProcessColliderAfterRollback(removalException);
         }
+        /// <summary>처리 충돌체 이후 처리를 시도하고 성공 여부를 반환합니다.</summary>
 
         private void TryProcessColliderAfterRollback(System.Exception operationException)
         {
@@ -498,6 +537,7 @@ namespace Prohect_DOD_Undergird.World
                     this);
             }
         }
+        /// <summary>대기 중인 벽 Tilemap 변경을 물리 충돌 형상에 반영합니다.</summary>
 
         private void ProcessWallColliderChanges()
         {
@@ -510,6 +550,7 @@ namespace Prohect_DOD_Undergird.World
                 }
             }
         }
+        /// <summary>Tilemap의 원점·회전·스케일이 Grid 좌표계와 일치하는지 검사합니다.</summary>
 
         private static bool HasIdentityLocalTransform(Transform tilemapTransform)
         {
@@ -517,6 +558,7 @@ namespace Prohect_DOD_Undergird.World
                    Quaternion.Angle(tilemapTransform.localRotation, Quaternion.identity) < 0.001f &&
                    tilemapTransform.localScale == Vector3.one;
         }
+        /// <summary>그리드 셀 데이터를 Tilemap 적용용 배열로 변환합니다.</summary>
 
         private void PopulateBlocks(
             WorldGrid source,
@@ -540,11 +582,12 @@ namespace Prohect_DOD_Undergird.World
 
                     if (source.TryGetWall(coordinate, out WorldWallData wall))
                     {
-                        wallBlock[index] = GetWallTile(wall.Type);
+                        wallBlock[index] = GetWallTile(wall);
                     }
                 }
             }
         }
+        /// <summary>바닥과 벽 타일 배열을 각각의 Tilemap에 반영합니다.</summary>
 
         private void RenderBlocks(WorldGrid source, TileBase[] floorBlock, TileBase[] wallBlock)
         {
@@ -554,6 +597,7 @@ namespace Prohect_DOD_Undergird.World
             floorTilemap.SetTilesBlock(bounds, floorBlock);
             wallTilemap.SetTilesBlock(bounds, wallBlock);
         }
+        /// <summary>전체 셀 데이터를 읽어 바닥과 벽 Tilemap을 다시 맞춥니다.</summary>
 
         private void SynchronizeAllCells()
         {
@@ -562,6 +606,7 @@ namespace Prohect_DOD_Undergird.World
             PopulateBlocks(gridData, floorBlock, wallBlock);
             RenderBlocks(gridData, floorBlock, wallBlock);
         }
+        /// <summary> 후속 처리를 위해 이벤트 또는 데이터를 연결합니다.</summary>
 
         private void Subscribe()
         {
@@ -571,6 +616,7 @@ namespace Prohect_DOD_Undergird.World
                 gridData.CellChanged += HandleCellChanged;
             }
         }
+        /// <summary>해제 이벤트 연결을 해제합니다.</summary>
 
         private void Unsubscribe()
         {
@@ -579,6 +625,7 @@ namespace Prohect_DOD_Undergird.World
                 gridData.CellChanged -= HandleCellChanged;
             }
         }
+        /// <summary>청크 월드 변경 이벤트를 구독해 표시 갱신을 연결합니다.</summary>
 
         private void SubscribeToChunks()
         {
@@ -588,6 +635,7 @@ namespace Prohect_DOD_Undergird.World
                 chunkStore.CellChanged += HandleChunkCellChanged;
             }
         }
+        /// <summary>해제 에서 청크 이벤트 연결을 해제합니다.</summary>
 
         private void UnsubscribeFromChunks()
         {
@@ -596,6 +644,7 @@ namespace Prohect_DOD_Undergird.World
                 chunkStore.CellChanged -= HandleChunkCellChanged;
             }
         }
+        /// <summary>전체 월드의 변경 셀을 확인하고 해당 타일만 갱신합니다.</summary>
 
         private void HandleCellChanged(WorldGridChange change)
         {
@@ -622,12 +671,13 @@ namespace Prohect_DOD_Undergird.World
             }
 
             TileBase wallTile = gridData.TryGetWall(change.Coordinate, out WorldWallData wall)
-                ? GetWallTile(wall.Type)
+                ? GetWallTile(wall)
                 : null;
 
             // 내구도만 바뀌고 같은 Tile이 유지되는 경우 Tilemap과 Collider를 다시 갱신하지 않습니다.
             SetTileIfChanged(wallTilemap, tileCoordinate, wallTile);
         }
+        /// <summary>표시 중인 청크의 변경 셀만 확인해 해당 타일을 갱신합니다.</summary>
 
         private void HandleChunkCellChanged(WorldCellChange change)
         {
@@ -662,15 +712,17 @@ namespace Prohect_DOD_Undergird.World
             TileBase wallTile = source.TryGetWall(
                 GetLocalCoordinate(change.Coordinate, gridWorldOrigin),
                 out WorldWallData wall)
-                ? GetWallTile(wall.Type)
+                ? GetWallTile(wall)
                 : null;
 
             // 표시 Tile이 실제로 달라진 경우에만 Collider 재구성을 요청합니다.
-            if (SetTileIfChanged(wallTilemap, tileCoordinate, wallTile))
+            if (SetTileIfChanged(wallTilemap, tileCoordinate, wallTile) &&
+                change.Kind != WorldGridChangeKind.Damaged)
             {
                 ProcessWallColliderChanges();
             }
         }
+        /// <summary>절대 셀 좌표를 Tilemap 좌표로 변환하고 유효성을 검사합니다.</summary>
 
         private bool TryGetChunkCellTileCoordinate(
             WorldGrid source,
@@ -689,6 +741,7 @@ namespace Prohect_DOD_Undergird.World
             tileCoordinate = worldGrid.WorldToCell(new Vector3(centerX, centerY, worldGrid.transform.position.z));
             return true;
         }
+        /// <summary>절대 셀 좌표에서 청크 그리드의 로컬 좌표를 계산합니다.</summary>
 
         private static WorldGridCoordinate GetLocalCoordinate(
             WorldCellCoordinate worldCell,
@@ -698,6 +751,7 @@ namespace Prohect_DOD_Undergird.World
                 (int)((long)worldCell.X - gridWorldOrigin.X),
                 (int)((long)worldCell.Y - gridWorldOrigin.Y));
         }
+        /// <summary>Tilemap에 이미 같은 타일이 있을 때는 쓰기를 생략합니다.</summary>
 
         private static bool SetTileIfChanged(Tilemap tilemap, Vector3Int coordinate, TileBase tile)
         {
@@ -709,6 +763,7 @@ namespace Prohect_DOD_Undergird.World
 
             return false;
         }
+        /// <summary>바닥 종류에 대응하는 Tile 에셋을 반환합니다.</summary>
 
         private TileBase GetFloorTile(FloorType type)
         {
@@ -720,8 +775,135 @@ namespace Prohect_DOD_Undergird.World
                 default: return null;
             }
         }
+        /// <summary>벽 종류에 대응하는 Tile 에셋을 반환합니다.</summary>
 
-        private TileBase GetWallTile(WallType type)
+        private TileBase GetWallTile(WorldWallData wall)
+        {
+            if (TryGetConfiguredWallTile(wall, out TileBase configuredTile))
+            {
+                return configuredTile;
+            }
+
+            return GetBaseWallTile(wall.Type);
+        }
+
+        /// <summary>설정된 Sprite 세트가 있으면 내구도 비율에 맞는 셀별 Tile을 반환합니다.</summary>
+        private bool TryGetConfiguredWallTile(WorldWallData wall, out TileBase tile)
+        {
+            tile = null;
+            if (wallTileSpriteSets == null)
+            {
+                return false;
+            }
+
+            WallTileSpriteSet spriteSet = null;
+            for (int i = 0; i < wallTileSpriteSets.Length; i++)
+            {
+                if (wallTileSpriteSets[i] != null && wallTileSpriteSets[i].wallType == wall.Type)
+                {
+                    spriteSet = wallTileSpriteSets[i];
+                    break;
+                }
+            }
+
+            if (spriteSet == null || spriteSet.damageStageSprites == null ||
+                spriteSet.damageStageSprites.Length < 4)
+            {
+                return false;
+            }
+
+            int stage = GetDamageStage(wall.CurrentDurability, wall.MaxDurability);
+            Sprite stageSprite = spriteSet.damageStageSprites[stage];
+            if (stageSprite == null)
+            {
+                return false;
+            }
+
+            if (!generatedWallTileVariants.TryGetValue(wall.Type, out TileBase[] variants))
+            {
+                variants = CreateWallTileVariants(spriteSet);
+                if (variants == null)
+                {
+                    return false;
+                }
+
+                generatedWallTileVariants.Add(wall.Type, variants);
+            }
+
+            tile = variants[stage];
+            return tile != null;
+        }
+
+        /// <summary>남은 내구도를 75%, 50%, 25% 경계의 균열 단계로 바꿉니다.</summary>
+        private static int GetDamageStage(int currentDurability, int maxDurability)
+        {
+            if ((long)currentDurability * 4 <= maxDurability)
+            {
+                return 3;
+            }
+
+            if ((long)currentDurability * 2 <= maxDurability)
+            {
+                return 2;
+            }
+
+            if ((long)currentDurability * 4 <= (long)maxDurability * 3)
+            {
+                return 1;
+            }
+
+            return 0;
+        }
+
+        /// <summary>Sprite별 Tile 복제본을 준비해 원본 타일 에셋과 충돌 설정을 보존합니다.</summary>
+        private TileBase[] CreateWallTileVariants(WallTileSpriteSet spriteSet)
+        {
+            Tile sourceTile = spriteSet.tileTemplate as Tile;
+            if (sourceTile == null)
+            {
+                Debug.LogError($"{spriteSet.wallType}의 균열 표시 원본은 Unity Tile 에셋이어야 합니다.", this);
+                return null;
+            }
+
+            var variants = new TileBase[4];
+            for (int i = 0; i < variants.Length; i++)
+            {
+                Sprite sprite = spriteSet.damageStageSprites[i];
+                if (sprite == null)
+                {
+                    continue;
+                }
+
+                Tile stageTile = Instantiate(sourceTile);
+                stageTile.name = $"{sourceTile.name}_{spriteSet.wallType}_Damage{i}_Runtime";
+                stageTile.sprite = sprite;
+                stageTile.color = Color.white;
+                stageTile.transform = GetCellSizedSpriteTransform(sprite);
+                stageTile.hideFlags = HideFlags.HideAndDontSave;
+                variants[i] = stageTile;
+            }
+
+            return variants;
+        }
+
+        /// <summary>Import PPU가 셀 크기와 달라도 Sprite가 Tilemap 셀을 채우도록 크기를 보정합니다.</summary>
+        private Matrix4x4 GetCellSizedSpriteTransform(Sprite sprite)
+        {
+            Vector2 spriteSize = sprite.bounds.size;
+            if (spriteSize.x <= 0f || spriteSize.y <= 0f)
+            {
+                return Matrix4x4.identity;
+            }
+
+            Vector3 scale = new Vector3(
+                worldGrid.cellSize.x / spriteSize.x,
+                worldGrid.cellSize.y / spriteSize.y,
+                1f);
+            return Matrix4x4.Scale(scale);
+        }
+
+        /// <summary>균열 Sprite 세트가 없는 벽은 기존 Tile 및 광물 색상 처리로 표시합니다.</summary>
+        private TileBase GetBaseWallTile(WallType type)
         {
             switch (type)
             {
@@ -742,6 +924,7 @@ namespace Prohect_DOD_Undergird.World
                 default: return (int)type > (int)WallType.Stone ? stoneWallTile : null;
             }
         }
+        /// <summary>바탕 벽 Tile에 광물별 색상 표현을 적용한 Tile을 반환합니다.</summary>
 
         private TileBase GetColoredOreTile(
             TileBase source,
@@ -770,6 +953,7 @@ namespace Prohect_DOD_Undergird.World
             cachedTile = coloredTile;
             return cachedTile;
         }
+        /// <summary>생성된 타일 데이터를 제거하고 관련 상태를 정리합니다.</summary>
 
         private void DestroyGeneratedTile(ref TileBase tile)
         {

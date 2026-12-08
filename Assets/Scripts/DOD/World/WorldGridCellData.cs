@@ -45,15 +45,19 @@ namespace Prohect_DOD_Undergird.DOD.World
         IronOre
     }
 
-    /// <summary>광맥을 파괴했을 때 플레이어가 획득하는 자원의 종류입니다.</summary>
+    /// <summary>벽을 채굴해 파괴했을 때 플레이어가 획득하는 자원의 종류입니다.</summary>
     public enum WorldResourceType
     {
         /// <summary>자원 보상이 없는 일반 벽입니다.</summary>
-        None,
+        None = 0,
         /// <summary>구리 광맥에서 획득하는 자원입니다.</summary>
-        Copper,
+        Copper = 1,
         /// <summary>철 광맥에서 획득하는 자원입니다.</summary>
-        Iron
+        Iron = 2,
+        /// <summary>흙 벽을 채굴해 획득하는 자원입니다.</summary>
+        Dirt = 3,
+        /// <summary>돌 벽을 채굴해 획득하는 자원입니다.</summary>
+        Stone = 4
     }
 
     /// <summary>
@@ -112,20 +116,23 @@ namespace Prohect_DOD_Undergird.DOD.World
                 throw new ArgumentOutOfRangeException(nameof(wallType), "광물 생성 및 보상 설정이 유효하지 않습니다.");
             }
         }
+        /// <summary>벽 종류가 광물 벽인지 검사합니다.</summary>
 
         internal static bool IsOreWallType(WallType type)
         {
             return (int)type > (int)WallType.Stone && Enum.IsDefined(typeof(WallType), type);
         }
+        /// <summary>벽 종류가 기본 지형 벽인지 검사합니다.</summary>
 
         internal static bool IsBaseWallType(WallType type)
         {
             return type == WallType.Soil || type == WallType.Stone;
         }
+        /// <summary>자원 종류가 지원되는 값인지 검사합니다.</summary>
 
         internal static bool IsSupportedResourceType(WorldResourceType type)
         {
-            return type != WorldResourceType.None && Enum.IsDefined(typeof(WorldResourceType), type);
+            return type == WorldResourceType.Copper || type == WorldResourceType.Iron;
         }
     }
 
@@ -165,6 +172,7 @@ namespace Prohect_DOD_Undergird.DOD.World
         public FloorState State { get; }
         /// <summary>바닥이 현재 존재하면 true입니다.</summary>
         public bool HasFloor => State == FloorState.Present;
+        /// <summary>바닥 종류와 상태를 불변 값으로 생성합니다.</summary>
 
         internal WorldFloorData(FloorType type, FloorState state)
         {
@@ -191,6 +199,7 @@ namespace Prohect_DOD_Undergird.DOD.World
         public int ResourceAmount { get; }
         /// <summary>벽 종류가 None이 아니면 true입니다.</summary>
         public bool HasWall => Type != WallType.None;
+        /// <summary>벽 종류와 내구도 및 자원 정보를 불변 값으로 생성합니다.</summary>
 
         internal WorldWallData(
             WallType type,
@@ -219,6 +228,7 @@ namespace Prohect_DOD_Undergird.DOD.World
         public WorldGridLayer Layer { get; }
         /// <summary>배치, 내구도 갱신 또는 제거의 구분입니다.</summary>
         public WorldGridChangeKind Kind { get; }
+        /// <summary>셀 좌표와 변경 계층 및 데이터 종류를 전달하는 값입니다.</summary>
 
         internal WorldGridChange(
             WorldGridCoordinate coordinate,

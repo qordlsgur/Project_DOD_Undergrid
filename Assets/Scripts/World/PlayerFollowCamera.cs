@@ -17,19 +17,24 @@ namespace Prohect_DOD_Undergird.World
         [SerializeField, Min(0.01f)] private float smoothTime = 0.15f;
 
         private Camera targetCamera;
+        // SmoothDamp가 프레임 사이에 이어서 사용할 카메라 보간 속도입니다.
         private Vector3 smoothVelocity;
+        // 추적 중에도 고정할 카메라의 원래 Z 좌표입니다.
         private float cameraZ;
+        /// <summary>필요한 컴포넌트 참조를 가져오고 초기 상태를 준비합니다.</summary>
 
         private void Awake()
         {
             targetCamera = GetComponent<Camera>();
             cameraZ = transform.position.z;
         }
+        /// <summary>시작 시 필요한 초기 동작을 실행합니다.</summary>
 
         private void Start()
         {
             SnapToTarget();
         }
+        /// <summary>플레이어 이동 후 카메라 추적 위치를 보간해 갱신합니다.</summary>
 
         private void LateUpdate()
         {
@@ -51,6 +56,7 @@ namespace Prohect_DOD_Undergird.World
             smoothedPosition.z = cameraZ;
             transform.position = ClampToWorld(smoothedPosition);
         }
+        /// <summary>카메라를 추적 대상에 즉시 정렬하고 보간 속도를 초기화합니다.</summary>
 
         private void SnapToTarget()
         {
@@ -64,6 +70,7 @@ namespace Prohect_DOD_Undergird.World
             transform.position = ClampToWorld(initialPosition);
             smoothVelocity = Vector3.zero;
         }
+        /// <summary>카메라 화면 영역이 월드 경계를 넘지 않도록 위치를 보정합니다.</summary>
 
         private Vector3 ClampToWorld(Vector3 cameraPosition)
         {
@@ -93,6 +100,7 @@ namespace Prohect_DOD_Undergird.World
             cameraPosition.z = cameraZ;
             return cameraPosition;
         }
+        /// <summary>화면 크기를 고려해 카메라 한 축의 중심 좌표를 제한합니다.</summary>
 
         private static float ClampAxisToWorld(float position, float worldMinimum, float worldMaximum, float halfViewSize)
         {
